@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { gsap, useGSAP, MOTION } from "@/lib/gsap";
+import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Photo from "./Photo";
 
 /**
@@ -10,12 +10,12 @@ import Photo from "./Photo";
 export default function Window() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
+  useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: root.current, start: "top top", end: "+=160%", scrub: 0.8, pin: true },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "+=100%", scrub: 0.6, pin: true },
       });
       tl.fromTo("[data-frame]",
           { clipPath: "inset(24% 32% 24% 32% round 18px)" },
@@ -25,27 +25,27 @@ export default function Window() {
         .to("[data-right]", { xPercent: 120, autoAlpha: 0, duration: 0.7 }, 0)
         .from("[data-caption] > *", { y: 50, autoAlpha: 0, stagger: 0.08, duration: 0.35 }, 0.7);
     });
-  }, { scope: root });
+  }, root);
 
   return (
     <section ref={root} className="relative h-[100svh] overflow-hidden bg-white text-navy-900">
       <div data-frame className="absolute inset-0 overflow-hidden" style={{ clipPath: "inset(0)" }}>
         <div data-frame-img className="absolute inset-0 will-change-transform">
-          <Photo src="/images/window.jpg" drawing="elevation" label="Exterior of a hillside residence" className="absolute inset-0" />
+          <Photo src="/images/window.jpg" drawing="elevation" alt="Exterior of a hillside residence" className="absolute inset-0" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/10 to-transparent" />
       </div>
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center motion-reduce:hidden">
-        <div className="display flex w-full justify-between px-6 text-[13vw] md:px-12 md:text-[8.5vw]">
+        <div className="display flex w-full justify-between px-6 text-display-xl md:px-12">
           <span data-left>Every</span>
-          <span data-right className="italic text-azure-dark">detail.</span>
+          <span data-right className="italic">detail.</span>
         </div>
       </div>
 
       <div data-caption className="container-site absolute inset-x-0 bottom-0 pb-14 text-white md:pb-20">
         <p className="eyebrow text-azure-light">Seen and unseen</p>
-        <p className="display mt-5 max-w-3xl text-4xl md:text-6xl">
+        <p className="display mt-5 max-w-3xl text-display-md">
           From caissons to cabinetry, one standard runs through the entire house.
         </p>
       </div>

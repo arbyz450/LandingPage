@@ -53,3 +53,18 @@ scrolling) and a recurring vocabulary of effects:
 Blue and white palette: deep navy (#040b18 to #1f4280) for authority, pure white and a pale
 mist for air, and a single azure accent used sparingly for italics and labels.
 Typefaces: Instrument Serif (display) with Inter Tight (text).
+
+## Round three: restraint over effects
+Guiding principles: a high-end site comes from visual consistency and art direction,
+generous whitespace, purposeful imagery and copy, fast and smooth performance, restrained
+motion, and a clear user experience. Flashy effects alone do not make a site feel high-end.
+
+Changes made against that standard:
+- Removed the preloader, custom cursor, magnetic buttons, outlined marquee and tilting preview
+- Unpinned the studio statement; shortened the expanding-window pin
+- Unified headline sizes into one fluid scale and section spacing into one rhythm
+- Restricted the azure accent to labels and one hero word
+- Made desktop navigation visible; standardised the call to action
+- Moved the hero intro to CSS, deferred below-the-fold animation setup to idle time, and
+  switched photos to next/image
+- Fixed accessibility findings (headline text for screen readers, logo label, contrast)

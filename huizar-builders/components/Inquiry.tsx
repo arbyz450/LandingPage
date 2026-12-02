@@ -1,9 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { inquiryOptions, site } from "@/content/site";
-import { gsap, useGSAP, MOTION } from "@/lib/gsap";
+import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Split from "./motion/Split";
-import Magnetic from "./motion/Magnetic";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -25,7 +24,7 @@ export default function Inquiry() {
   const [status, setStatus] = useState<Status>("idle");
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
+  useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       gsap.from("[data-inq-title] [data-word]", {
@@ -37,7 +36,7 @@ export default function Inquiry() {
         scrollTrigger: { trigger: root.current, start: "top 55%" },
       });
     });
-  }, { scope: root });
+  }, root);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,14 +55,14 @@ export default function Inquiry() {
   }
 
   return (
-    <section ref={root} id="inquire" className="relative bg-white py-28 text-navy-900 md:py-40">
+    <section ref={root} id="inquire" className="section-y relative bg-white text-navy-900">
       <div className="container-site grid gap-20 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p data-inq-fade className="eyebrow mb-8 flex items-center gap-4 text-azure-dark">
             <span className="h-px w-10 bg-azure-dark" /> Inquire
           </p>
-          <h2 data-inq-title className="display text-[15vw] md:text-[7vw] lg:text-[6vw]">
-            <Split text="Let’s" /> <em className="italic text-azure-dark"><Split text="begin." /></em>
+          <h2 data-inq-title className="display text-display-xl">
+            <Split text="Let’s" /> <em className="italic"><Split text="begin." /></em>
           </h2>
           <p data-inq-fade className="mt-8 max-w-md text-lg leading-relaxed text-navy-900/65">
             Tell us a little about your property and what you hope to build. A principal will
@@ -99,7 +98,7 @@ export default function Inquiry() {
           {status === "sent" ? (
             <div className="rounded-[20px] bg-navy-900 p-10 text-white md:p-14" role="status">
               <p className="eyebrow text-azure-light">Received</p>
-              <p className="display mt-6 text-5xl">Thank you.</p>
+              <p className="display mt-6 text-display-md">Thank you.</p>
               <p className="mt-6 font-light leading-relaxed text-white/70">
                 Your inquiry has reached us. A member of the Huizar team will be in touch personally
                 within one business day.
@@ -142,12 +141,10 @@ export default function Inquiry() {
               </label>
 
               <div className="sm:col-span-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <Magnetic>
-                  <button type="submit" disabled={status === "sending"} className="btn-navy !px-10 !py-5 disabled:opacity-60">
-                    {status === "sending" ? "Sending…" : "Request a Consultation"}
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </Magnetic>
+                <button type="submit" disabled={status === "sending"} className="btn-navy !px-10 !py-5 disabled:opacity-60">
+                  {status === "sending" ? "Sending…" : "Arrange a Private Consultation"}
+                  <span aria-hidden="true">→</span>
+                </button>
                 {status === "error" && (
                   <p className="text-sm text-red-700" role="alert">
                     Something went wrong. Please try again{site.phone ? ` or call ${site.phone}` : ""}.

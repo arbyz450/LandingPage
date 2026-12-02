@@ -13,7 +13,16 @@ const range = (from: number, to: number, step: number) => {
   return out;
 };
 
-export const elevationSvg = `
+/** Gives each drawable line its own start time (stable between server and client). */
+function withDrawDelays(svg: string) {
+  let n = 0;
+  return svg.replace(/class="d"/g, () => {
+    const delay = ((n++ * 37) % 100) / 100 * 0.9; // 0–0.9s, scattered
+    return `class="d" style="--dd:${delay.toFixed(2)}s"`;
+  });
+}
+
+const rawElevationSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <g ${S} stroke-width="1" stroke-opacity="0.22" class="t">
     ${[300, 700, 1060, 1240].map((x) => `<line x1="${x}" y1="160" x2="${x}" y2="820" stroke-dasharray="4 10"/>`).join("")}
@@ -79,6 +88,8 @@ export const elevationSvg = `
     <text x="76" y="864" ${T} font-size="11" fill-opacity="0.6">WEST ELEVATION · 1:100 · HB-01</text>
   </g>
 </svg>`;
+
+export const elevationSvg = withDrawDelays(rawElevationSvg);
 
 export const planSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">

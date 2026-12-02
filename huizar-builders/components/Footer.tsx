@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { gsap, useGSAP, MOTION } from "@/lib/gsap";
+import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { site } from "@/content/site";
 
 /**
@@ -10,7 +10,7 @@ import { site } from "@/content/site";
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
+  useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       // The page wrapper lives outside this component's scope, so pass the element itself.
@@ -25,7 +25,7 @@ export default function Footer() {
         scrollTrigger: { trigger: curtain, start: "bottom bottom", end: "bottom top", scrub: true },
       });
     });
-  }, { scope: root });
+  }, root);
 
   const year = new Date().getFullYear();
   const tel = site.phone.replace(/[^\d+]/g, "");
@@ -36,8 +36,8 @@ export default function Footer() {
       <div data-foot-inner className="container-site relative flex min-h-[100svh] flex-col justify-between pb-8 pt-28">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="display text-5xl md:text-6xl">
-              Build something <em className="italic text-azure-light">lasting.</em>
+            <p className="display text-display-lg">
+              Build something <em className="italic">lasting.</em>
             </p>
             <a href="#inquire" className="btn-light mt-10">Arrange a Private Consultation</a>
           </div>

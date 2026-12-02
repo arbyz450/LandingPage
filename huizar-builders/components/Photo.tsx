@@ -1,34 +1,48 @@
+import Image from "next/image";
+import availableJson from "@/content/images.generated.json";
+
+const available: string[] = availableJson;
+
+const present = new Set(available);
+
 type Props = {
   src: string;
-  label?: string;
+  alt: string;
   /** Which architectural drawing shows until the real photograph exists. */
   drawing?: "elevation" | "plan";
+  /** Rendered width hint, so the browser downloads the right size. */
+  sizes?: string;
+  /** Load immediately (use only for the first image on screen). */
+  priority?: boolean;
   className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
 };
 
 const GRID =
   "linear-gradient(rgba(156,188,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(156,188,255,0.07) 1px, transparent 1px)";
 
 /**
- * A photograph rendered as a layered background. If the file at `src` is
- * missing, the blueprint drawing and grid underneath show through instead.
+ * A photograph served through next/image (resized, AVIF/WebP, lazy-loaded).
+ * Until the file exists in public/images, an architectural drawing shows
+ * instead, and no request is made for the missing file.
  */
-export default function Photo({ src, label, drawing = "elevation", className = "", style, children }: Props) {
+export default function Photo({ src, alt, drawing = "elevation", sizes = "100vw", priority, className = "" }: Props) {
+  // Keep a caller's absolute positioning; otherwise position for next/image's fill.
+  const position = /\babsolute\b/.test(className) ? "" : "relative";
+  if (present.has(src)) {
+    return (
+      <div className={`${position} overflow-hidden bg-navy-900 ${className}`}>
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+      </div>
+    );
+  }
   return (
     <div
-      role={label ? "img" : undefined}
-      aria-label={label}
-      className={`photo bg-navy-900 ${className}`}
+      aria-hidden="true"
+      className={`${position} overflow-hidden bg-navy-900 bg-cover bg-center ${className}`}
       style={{
-        backgroundImage: `url(${src}), url(/blueprints/${drawing}.svg), ${GRID}, radial-gradient(120% 90% at 70% 20%, #14305f 0%, #071630 60%, #040b18 100%)`,
-        backgroundSize: "cover, cover, 80px 80px, 80px 80px, cover",
-        backgroundPosition: "center",
-        ...style,
+        backgroundImage: `url(/blueprints/${drawing}.svg), ${GRID}, radial-gradient(120% 90% at 70% 20%, #14305f 0%, #071630 60%, #040b18 100%)`,
+        backgroundSize: "cover, 80px 80px, 80px 80px, cover",
       }}
-    >
-      {children}
-    </div>
+    />
   );
 }

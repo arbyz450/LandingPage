@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { gsap, useGSAP, MOTION } from "@/lib/gsap";
+import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { process } from "@/content/site";
 import Split from "./motion/Split";
 
@@ -10,7 +10,7 @@ const SHADES = ["bg-navy-900", "bg-navy-800", "bg-navy-700", "bg-navy-600", "bg-
 export default function Process() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
+  useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       gsap.from("[data-proc-title] [data-word]", {
@@ -21,7 +21,7 @@ export default function Process() {
       cards.forEach((card, i) => {
         if (i === cards.length - 1) return;
         gsap.to(card.querySelector("[data-card-inner]"), {
-          scale: 0.9, filter: "brightness(0.6)", ease: "none",
+          scale: 0.92, filter: "brightness(0.8)", ease: "none",
           scrollTrigger: { trigger: cards[i + 1], start: "top 75%", end: "top 15%", scrub: true },
         });
       });
@@ -29,27 +29,27 @@ export default function Process() {
         gsap.from(n, { yPercent: 40, autoAlpha: 0, duration: 1.6, scrollTrigger: { trigger: n, start: "top 85%" } });
       });
     });
-  }, { scope: root });
+  }, root);
 
   return (
-    <section ref={root} id="process" className="relative bg-mist pb-24 pt-28 text-navy-900 md:pt-40">
+    <section ref={root} id="process" className="section-y relative bg-mist text-navy-900">
       <div className="container-site">
         <div className="grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <p className="eyebrow mb-8 flex items-center gap-4 text-azure-dark">
               <span className="h-px w-10 bg-azure-dark" /> The Process
             </p>
-            <h2 data-proc-title className="display text-[14vw] md:text-[6.5vw]">
-              <Split text="Clarity at" /> <em className="italic text-azure-dark"><Split text="every stage." /></em>
+            <h2 data-proc-title className="display text-display-xl">
+              <Split text="Clarity at" /> <em className="italic"><Split text="every stage." /></em>
             </h2>
           </div>
-          <p className="max-w-md text-lg leading-relaxed text-navy-900/60 md:col-span-4 md:col-start-9">
+          <p className="lede text-navy-900/60 md:col-span-4 md:col-start-9">
             Building an estate should be exciting, not exhausting. You will always know where the
             project stands, what comes next, and what it costs.
           </p>
         </div>
 
-        <div className="mt-20">
+        <div className="mt-20 md:mt-28">
           {process.map((p, i) => (
             <div key={p.step} data-card className="sticky pb-6" style={{ top: `calc(12vh + ${i * 22}px)` }}>
               <div
@@ -59,13 +59,13 @@ export default function Process() {
                 <div className="pointer-events-none absolute inset-0 opacity-50 blueprint-grid" />
                 <span
                   data-card-num
-                  className="display relative text-[30vw] leading-[0.8] text-white/10 md:col-span-6 md:text-[17vw]"
+                  className="display relative text-[clamp(8rem,17vw,16rem)] leading-[0.8] text-white/10 md:col-span-6"
                 >
                   {p.step}
                 </span>
                 <div className="relative mt-auto md:col-span-5 md:col-start-8">
                   <p className="eyebrow text-azure-light">Step {p.step} of {String(process.length).padStart(2, "0")}</p>
-                  <h3 className="display mt-5 text-5xl md:text-6xl">{p.title}</h3>
+                  <h3 className="display mt-5 text-display-md">{p.title}</h3>
                   <p className="mt-6 max-w-md text-lg font-light leading-relaxed text-white/75">{p.body}</p>
                 </div>
               </div>

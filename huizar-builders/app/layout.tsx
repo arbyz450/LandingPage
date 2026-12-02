@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter_Tight } from "next/font/google";
 import { site } from "@/content/site";
 import SmoothScroll from "@/components/motion/SmoothScroll";
-import Cursor from "@/components/motion/Cursor";
-import Preloader from "@/components/Preloader";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -33,9 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
-        <Preloader />
         <SmoothScroll />
-        <Cursor />
         {children}
       </body>
     </html>

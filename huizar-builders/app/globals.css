@@ -15,8 +15,11 @@
 
 @layer components {
   .eyebrow { @apply font-sans text-[0.68rem] uppercase tracking-luxe font-medium; }
-  .display { @apply font-serif font-normal leading-[0.95] tracking-[-0.02em]; }
+  .display { @apply font-serif font-normal; }
   .container-site { @apply mx-auto w-full max-w-site px-6 md:px-12; }
+  /* One vertical rhythm for every section. */
+  .section-y { @apply py-28 md:py-40 lg:py-48; }
+  .lede { @apply max-w-xl text-lg leading-relaxed; }
   .btn {
     @apply relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-4
       text-[0.7rem] uppercase tracking-[0.22em] font-medium transition-colors duration-500;
@@ -50,12 +53,29 @@ html.lenis, html.lenis body { height: auto; }
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
-/* Text stroke for the marquee */
-.text-outline { -webkit-text-stroke: 1px rgba(7, 22, 48, 0.35); color: transparent; }
-
-/* Preloader fallback: never block the page if scripts fail. */
-@keyframes preloader-failsafe { to { visibility: hidden; opacity: 0; } }
-.preloader { animation: preloader-failsafe 0.4s ease 6s forwards; }
+/* Hero opening sequence: pure CSS, so it plays from the first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-intro [data-word] {
+    animation: hero-rise 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation-delay: calc(0.1s + var(--i, 0) * 0.07s);
+  }
+  .hero-intro [data-hero-fade] {
+    animation: hero-fade 1.2s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.08s);
+  }
+  .hero-intro .d {
+    stroke-dasharray: 1;
+    animation: hero-draw 1.6s ease-in-out both;
+    animation-delay: var(--dd, 0s);
+  }
+  .hero-intro .t { animation: hero-fade-in 1s ease-out 0.9s both; }
+  .hero-intro [data-hero-photo] { animation: hero-zoom 2.2s cubic-bezier(0.19, 1, 0.22, 1) both; }
+}
+@keyframes hero-zoom { from { transform: scale(1.2); } to { transform: scale(1.06); } }
+@keyframes hero-rise { from { transform: translateY(115%); } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(24px); } }
+@keyframes hero-fade-in { from { opacity: 0; } }
+@keyframes hero-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

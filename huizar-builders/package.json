@@ -2,7 +2,9 @@
   "name": "huizar-builders",
   "private": true,
   "scripts": {
+    "predev": "node scripts/scan-images.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/scan-images.mjs",
     "build": "next build",
     "start": "next start"
   },

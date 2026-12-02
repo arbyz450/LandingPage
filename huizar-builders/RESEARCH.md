@@ -1,0 +1,37 @@
+# How luxury builders design websites for high-net-worth clients
+
+Research behind the Huizar Builders site (December 2026). Firms looked at: Whipple Russell
+Architects (LA), McClean Design (Laguna/LA), Plus Development (Beverly Hills), Arya Group /
+Ardie Tavangarian (Bel Air), SAOTA, Koru (Aspen), Sharif & Munir (Dallas), Giffin & Crane
+(Montecito). The live homepages could not be opened from the research environment, so these
+notes come from search results, press coverage and general knowledge of these sites, not a
+fresh visual audit.
+
+## What they share
+- **Photography carries the site.** Full-bleed, professional twilight or editorial images
+  (or a slow, silent looping video). One exceptional image beats ten average ones.
+- **Short, quiet headlines.** Eight words or fewer, stating a philosophy rather than an offer
+  ("Residences of enduring quality", not "Building your dream home!").
+- **Restrained type and colour.** A refined serif for headings, a light sans for body text,
+  small widely spaced uppercase labels. Cream, near-black and one muted accent (bronze or stone).
+- **Lots of whitespace.** Generous section spacing and narrow text columns.
+- **Curated portfolio.** 6–9 homes, named by place or street, with square footage and the
+  architect credited. "Additional work available privately" signals discretion and exclusivity.
+- **Trust as quiet facts.** Year established, publications (Architectural Digest, Robb Report,
+  Dwell), award streaks and architect partnerships, rather than star ratings or review badges.
+- **A calm, numbered process** that stresses transparency, a single point of accountability
+  and discretion.
+- **Invitational CTAs.** "Arrange a Private Consultation", "Begin a Conversation", "Inquire".
+- **A short, qualifying inquiry form:** location, property status, project type, timeline and
+  an optional "anticipated investment" range. It reads as mutual fit, not a sales pitch.
+- **A personal principal.** A note from the owner makes the firm accountable and human.
+
+## What reads as cheap (avoided)
+Stock photos, superlatives ("#1", "premier"), exclamation marks, "Free estimate!" buttons,
+pop-ups, chat widgets, sticky call bars, Google/Houzz/BBB badge walls, "500+ projects" volume
+claims, bright gold gradients, script fonts, carousels, and long forms with CAPTCHAs.
+
+## How the Huizar site applies this
+Dark full-screen hero → studio philosophy and commitments → selected residences (editorial
+staggered grid) → services → five-step process → principal's note → private inquiry form
+→ minimal footer. Palette: ink, bone, sand and bronze. Typefaces: Cormorant Garamond and Jost.

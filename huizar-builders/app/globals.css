@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-bone text-ink font-sans antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  ::selection { @apply bg-bronze text-bone; }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-sans text-[0.7rem] uppercase tracking-luxe font-medium;
+  }
+  .display {
+    @apply font-serif font-light leading-[1.05] tracking-[-0.01em];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 px-8 py-4 text-[0.72rem] uppercase tracking-[0.22em] font-medium transition-colors duration-300;
+  }
+  .btn-solid { @apply btn bg-bronze text-ink hover:bg-bronze-light; }
+  .btn-outline-light { @apply btn border border-bone/40 text-bone hover:bg-bone hover:text-ink; }
+  .btn-outline-dark { @apply btn border border-ink/30 text-ink hover:bg-ink hover:text-bone; }
+  .hairline { @apply h-px w-12 bg-bronze; }
+  .field {
+    @apply w-full border-0 border-b border-bone/25 bg-transparent px-0 py-3 text-bone placeholder:text-bone/40 focus:border-bronze focus:outline-none focus:ring-0 transition-colors;
+  }
+  .field-label { @apply eyebrow text-bone/55 block mb-1; }
+}
+
+/* Placeholder shown until a real photograph exists at the image path. */
+.photo {
+  background-color: #1b1916;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 1s ease, transform 1s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+select.field option { color: #0f0e0c; }

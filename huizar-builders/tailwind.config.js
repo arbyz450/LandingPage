@@ -4,20 +4,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "#0f0e0c",
-        charcoal: "#1b1916",
-        stone: "#2a2724",
-        bone: "#f4f0e8",
-        sand: "#e7e0d3",
-        taupe: "#8a8174",
-        bronze: { DEFAULT: "#a8844f", light: "#c7a774", dark: "#7f6338" },
+        navy: {
+          950: "#040b18",
+          900: "#071630",
+          800: "#0c2147",
+          700: "#14305f",
+          600: "#1f4280",
+        },
+        azure: { DEFAULT: "#5b8cff", light: "#9cbcff", dark: "#2a55c9" },
+        ice: "#dfe8f6",
+        mist: "#f2f5fa",
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
-      letterSpacing: { luxe: "0.28em" },
-      maxWidth: { site: "84rem" },
+      letterSpacing: { luxe: "0.3em" },
+      maxWidth: { site: "92rem" },
+      transitionTimingFunction: { expo: "cubic-bezier(0.19, 1, 0.22, 1)" },
     },
   },
   plugins: [],

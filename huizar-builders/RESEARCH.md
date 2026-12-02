@@ -35,3 +35,21 @@ claims, bright gold gradients, script fonts, carousels, and long forms with CAPT
 Dark full-screen hero → studio philosophy and commitments → selected residences (editorial
 staggered grid) → services → five-step process → principal's note → private inquiry form
 → minimal footer. Palette: ink, bone, sand and bronze. Typefaces: Cormorant Garamond and Jost.
+
+## Round two: motion and the blue-and-white redesign
+The reference site supplied (Cabo Build, a design-build firm in Los Cabos) and most builder
+sites could not be opened from the research environment, so this round leaned on Awwwards and
+Codrops showcases of architecture and real-estate sites (ERA Residence, MERSI, Verticité,
+Range Developments, Wallnut). They share one toolset (GSAP ScrollTrigger with Lenis smooth
+scrolling) and a recurring vocabulary of effects:
+- pinned horizontal galleries for projects
+- text that reveals word by word, or lights up as you scroll
+- images that open from a small frame to full bleed (clip-path reveals)
+- sticky, stacking cards for a process
+- oversized type that moves with the scroll
+- a footer revealed from beneath the page
+- restraint: slow expo easing, no bounce, and smooth scrolling disabled on touch devices
+
+Blue and white palette: deep navy (#040b18 to #1f4280) for authority, pure white and a pale
+mist for air, and a single azure accent used sparingly for italics and labels.
+Typefaces: Instrument Serif (display) with Inter Tight (text).

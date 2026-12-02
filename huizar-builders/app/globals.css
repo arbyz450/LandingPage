@@ -3,47 +3,64 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-bone text-ink font-sans antialiased;
-    font-feature-settings: "kern", "liga";
+    @apply bg-navy-950 text-white font-sans antialiased;
+    font-feature-settings: "kern", "liga", "ss01";
+    text-rendering: optimizeLegibility;
   }
-  ::selection { @apply bg-bronze text-bone; }
+  ::selection { @apply bg-azure text-white; }
+  :focus-visible { outline: 1px solid #9cbcff; outline-offset: 4px; }
 }
 
 @layer components {
-  .eyebrow {
-    @apply font-sans text-[0.7rem] uppercase tracking-luxe font-medium;
-  }
-  .display {
-    @apply font-serif font-light leading-[1.05] tracking-[-0.01em];
-  }
+  .eyebrow { @apply font-sans text-[0.68rem] uppercase tracking-luxe font-medium; }
+  .display { @apply font-serif font-normal leading-[0.95] tracking-[-0.02em]; }
+  .container-site { @apply mx-auto w-full max-w-site px-6 md:px-12; }
   .btn {
-    @apply inline-flex items-center justify-center gap-3 px-8 py-4 text-[0.72rem] uppercase tracking-[0.22em] font-medium transition-colors duration-300;
+    @apply relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-4
+      text-[0.7rem] uppercase tracking-[0.22em] font-medium transition-colors duration-500;
   }
-  .btn-solid { @apply btn bg-bronze text-ink hover:bg-bronze-light; }
-  .btn-outline-light { @apply btn border border-bone/40 text-bone hover:bg-bone hover:text-ink; }
-  .btn-outline-dark { @apply btn border border-ink/30 text-ink hover:bg-ink hover:text-bone; }
-  .hairline { @apply h-px w-12 bg-bronze; }
+  .btn-light { @apply btn bg-white text-navy-900 hover:bg-ice; }
+  .btn-navy { @apply btn bg-navy-900 text-white hover:bg-navy-700; }
+  .btn-ghost { @apply btn border border-white/30 text-white hover:border-white hover:bg-white hover:text-navy-900; }
   .field {
-    @apply w-full border-0 border-b border-bone/25 bg-transparent px-0 py-3 text-bone placeholder:text-bone/40 focus:border-bronze focus:outline-none focus:ring-0 transition-colors;
+    @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 py-3 text-lg text-navy-900
+      placeholder:text-navy-900/30 focus:border-azure-dark focus:outline-none focus:ring-0 transition-colors;
   }
-  .field-label { @apply eyebrow text-bone/55 block mb-1; }
+  .field-label { @apply eyebrow block text-navy-900/50; }
 }
 
-/* Placeholder shown until a real photograph exists at the image path. */
-.photo {
-  background-color: #1b1916;
-  background-size: cover;
-  background-position: center;
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Photograph with an architectural-drawing fallback underneath. */
+.photo { background-size: cover; background-position: center; background-repeat: no-repeat; }
+
+/* Blueprint grid used behind drawings */
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(156, 188, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(156, 188, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(156, 188, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(156, 188, 255, 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
-/* Scroll reveal */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity 1s ease, transform 1s ease; }
-.reveal.is-visible { opacity: 1; transform: none; }
+/* Text stroke for the marquee */
+.text-outline { -webkit-text-stroke: 1px rgba(7, 22, 48, 0.35); color: transparent; }
+
+/* Preloader fallback: never block the page if scripts fail. */
+@keyframes preloader-failsafe { to { visibility: hidden; opacity: 0; } }
+.preloader { animation: preloader-failsafe 0.4s ease 6s forwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-select.field option { color: #0f0e0c; }
+select.field option { color: #071630; }
+
+@keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }

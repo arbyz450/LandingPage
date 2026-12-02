@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <g stroke="#9cbcff" fill="none" vector-effect="non-scaling-stroke" stroke-width="1.4">
+    <rect x="200" y="160" width="800" height="560" stroke-width="3"/>
+    <line x1="520" y1="160" x2="520" y2="460"/>
+    <line x1="200" y1="460" x2="700" y2="460"/>
+    <line x1="760" y1="460" x2="1000" y2="460"/>
+    <line x1="760" y1="160" x2="760" y2="400"/>
+    <line x1="520" y1="560" x2="520" y2="720"/>
+    <path d="M700 460 a60 60 0 0 1 60 -60" stroke-opacity="0.6"/>
+    <path d="M520 400 a60 60 0 0 0 -60 60" stroke-opacity="0.6"/>
+    <line x1="560" y1="560" x2="560" y2="720" stroke-opacity="0.45"/><line x1="580" y1="560" x2="580" y2="720" stroke-opacity="0.45"/><line x1="600" y1="560" x2="600" y2="720" stroke-opacity="0.45"/><line x1="620" y1="560" x2="620" y2="720" stroke-opacity="0.45"/><line x1="640" y1="560" x2="640" y2="720" stroke-opacity="0.45"/><line x1="660" y1="560" x2="660" y2="720" stroke-opacity="0.45"/><line x1="680" y1="560" x2="680" y2="720" stroke-opacity="0.45"/><line x1="700" y1="560" x2="700" y2="720" stroke-opacity="0.45"/><line x1="720" y1="560" x2="720" y2="720" stroke-opacity="0.45"/><line x1="740" y1="560" x2="740" y2="720" stroke-opacity="0.45"/>
+    <rect x="280" y="760" width="560" height="90" stroke-opacity="0.8"/>
+    <rect x="292" y="772" width="536" height="66" stroke-opacity="0.35"/>
+    <rect x="820" y="220" width="120" height="70" stroke-opacity="0.6"/>
+    <circle cx="360" cy="300" r="70" stroke-opacity="0.5"/>
+    <rect x="590" y="230" width="120" height="50" stroke-opacity="0.6"/>
+  </g>
+  <g fill="#9cbcff" font-family="Inter Tight, Arial, sans-serif" letter-spacing="3" font-size="13" fill-opacity="0.7">
+    <text x="300" y="420">LIVING</text>
+    <text x="560" y="420">DINING</text>
+    <text x="800" y="420">KITCHEN</text>
+    <text x="240" y="600">LIBRARY</text>
+    <text x="800" y="600">PRIMARY SUITE</text>
+    <text x="480" y="812" fill-opacity="0.5">POOL</text>
+  </g>
+  <g stroke="#9cbcff" fill="none" vector-effect="non-scaling-stroke" stroke-opacity="0.35" stroke-dasharray="4 10">
+    <line x1="200" y1="100" x2="200" y2="880"/>
+    <line x1="1000" y1="100" x2="1000" y2="880"/>
+  </g>
+</svg>

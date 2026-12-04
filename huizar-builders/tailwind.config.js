@@ -23,15 +23,16 @@ module.exports = {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
-      letterSpacing: { luxe: "0.3em" },
-      // One fluid type scale for every headline on the site.
+      // One fluid scale for every headline. Titles are set in capitals, so the
+      // scale runs a little smaller than it would for lower case.
       fontSize: {
-        "display-2xl": ["clamp(3rem, 9.6vw, 10.5rem)", { lineHeight: "0.88", letterSpacing: "-0.015em" }],
-        "display-xl": ["clamp(2.8rem, 6.4vw, 6.75rem)", { lineHeight: "0.98", letterSpacing: "-0.015em" }],
-        "display-lg": ["clamp(2.25rem, 4.4vw, 4.5rem)", { lineHeight: "1.04", letterSpacing: "-0.01em" }],
-        "display-md": ["clamp(2rem, 3.2vw, 3.25rem)", { lineHeight: "1.08", letterSpacing: "-0.005em" }],
-        "display-sm": ["clamp(1.5rem, 2vw, 2rem)", { lineHeight: "1.18" }],
+        "display-2xl": ["clamp(3rem, 9vw, 10rem)", { lineHeight: "0.9", letterSpacing: "-0.02em" }],
+        "display-xl": ["clamp(2.5rem, 5.6vw, 6rem)", { lineHeight: "0.95", letterSpacing: "-0.015em" }],
+        "display-lg": ["clamp(2rem, 3.9vw, 4.1rem)", { lineHeight: "1", letterSpacing: "-0.01em" }],
+        "display-md": ["clamp(1.6rem, 2.6vw, 2.75rem)", { lineHeight: "1.05", letterSpacing: "-0.005em" }],
+        "display-sm": ["clamp(1.2rem, 1.5vw, 1.5rem)", { lineHeight: "1.15" }],
       },
+      borderRadius: { plate: "1.5rem" },
       maxWidth: { site: "92rem" },
       transitionTimingFunction: { expo: "cubic-bezier(0.19, 1, 0.22, 1)" },
     },

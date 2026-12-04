@@ -54,48 +54,47 @@ export const site = {
 
 export const hero = {
   kicker: `General contractor · ${AREA}`,
-  titleLine1: "Office",
-  titleLine2: "Buildings",
+  /** The H1, set as lines. Wrap a passage in *stars* to set it in italic. */
+  lines: ["Office", "Buildings"],
   italicLine: "built to the standard of their address.",
   aside:
     "Class A office buildings, corporate headquarters and executive interiors, for owners who expect the finished building to match the drawings, detail for detail.",
   cta: "Discuss a Project",
   strip: "Ground-up · Headquarters · Interiors · Repositioning",
-  /** A real photograph of the firm's own work. Hidden until both are set. */
+  /**
+   * PLACEHOLDER: a licensed stock film (see content/credits.ts), shown as a
+   * representative image until the firm's own footage replaces it. Swap the
+   * files in public/ and update imageAlt; remove the credit entry when you do.
+   */
   image: "/images/hero.jpg",
-  imageAlt: "", // describe literally what it shows, e.g. "Glass office building at dusk, seen from the plaza"
+  /** A short silent film; plays on its own like a moving photograph. Shown once the file and imageAlt exist. */
+  video: "/media/hero.mp4",
+  imageAlt: "Glass office tower against a deep blue evening sky, seen from below",
 };
 
-export const intro = {
-  title: "Class A office, from core and shell to the executive floor.",
+/** The firm in brief, under the hero. */
+export const about = {
+  label: "The firm",
+  lines: ["Class A office,", "from core and shell", "*to the executive floor.*"],
   paragraphs: [
     `Huizar Builders is a general contractor focused on office buildings in ${AREA}. We take on new Class A and boutique office buildings and corporate headquarters, full-floor interiors and executive suites in Class A buildings, and the repositioning of existing buildings to compete for today’s tenants.`,
     // TODO-CONFIRM: the people who price a project stay with it through construction.
     "Our work is for building owners, developers and asset managers and the companies that occupy their best floors, alongside the architects, owner’s representatives and brokers who advise them. The people who price a project stay with it through construction.",
   ],
-};
-
-export const studio = {
-  kicker: "The firm",
   image: "/images/studio.jpg",
-  imageAlt: "", // TODO: describe the real photo; it stays hidden while empty
-  caption: "Building section, typical office building",
+  video: "/media/studio.mp4",
+  // PLACEHOLDER stock film (content/credits.ts). Replace with the firm's own work.
+  imageAlt: "Corner of a blue glass office tower at dusk, seen from below",
+  /** Shown under the picture. */
   photoCaption: "",
-  title: "Office buildings, and the companies that occupy them.",
-  body: [
-    "A headquarters or a Class A building is judged before anyone in it says a word. It has to perform as an asset, stand up to daily use and show every visitor, in every detail, that it was considered and well made.",
-    // TODO-CONFIRM: early involvement.
-    "We prefer to join projects early, pricing the design while it can still change and working through structure, systems and finishes on paper before they are built.",
-    // TODO-CONFIRM: occupied-building work and confidentiality.
-    "In occupied buildings, the work follows the landlord’s rules and the tenants’ hours. We do not publish or discuss client names, plans or the timing of a move without the client’s permission.",
-  ],
+  drawing: "section" as const,
 };
 
 /**
  * Four commitments: how the firm works, never a track record.
  * TODO-CONFIRM: every line with Huizar Builders before launch.
  */
-export const pledgesIntro = { kicker: "How we work", title: "Four commitments" };
+export const pledgesIntro = { title: "Four commitments" };
 export const pledges = [
   { value: "Principal", label: "Involved in each project", body: "A principal of the firm is involved in each project, from the first budget to turnover." },
   { value: "Early", label: "Cost planning", body: "When we join during design, pricing begins with the first drawings and is updated at each milestone." },
@@ -124,16 +123,21 @@ export type Service = {
   image: string;
   /** Describe literally what the photo shows. The photo stays hidden while this is empty. */
   imageAlt: string;
+  /** A short silent film of the same work (public/media/*.mp4); plays on its own once it exists. */
+  video?: string;
   photoCaption?: string;
+  /** A second, smaller picture shown as an inset on the home page. */
+  detailImage?: string;
+  detailImageAlt?: string;
   /** Last real content change, for the sitemap. */
   updated: string;
 };
 
 export const expertiseIntro = {
-  kicker: "What we build",
-  title: "Office buildings, from foundation to the executive floor.",
-  // TODO-CONFIRM: principal-led, open-book on every service.
-  body: "Five disciplines, one standard. Each is delivered by the same principal-led team, with the same open-book approach to cost.",
+  label: "What we build",
+  lines: ["Five disciplines,", "*one standard.*"],
+  // TODO-CONFIRM: principal-led team and open-book approach.
+  body: "Each is delivered by the same principal-led team, with the same open-book approach to cost.",
 };
 
 export const services: Service[] = [
@@ -169,8 +173,12 @@ export const services: Service[] = [
     ],
     drawing: "elevation",
     caption: "South elevation, ten-storey office building",
+    // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-office-buildings.jpg",
-    imageAlt: "",
+    video: "/media/service-office-buildings.mp4",
+    imageAlt: "Aerial view of a construction site with tower cranes, new buildings rising at dusk",
+    detailImage: "/images/service-office-buildings-detail.jpg",
+    detailImageAlt: "Crane silhouetted against a clear dusk sky",
     updated: "2026-12-04",
   },
   {
@@ -205,8 +213,12 @@ export const services: Service[] = [
     ],
     drawing: "section",
     caption: "Building section, headquarters over below-grade parking",
+    // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-headquarters.jpg",
-    imageAlt: "",
+    video: "/media/service-headquarters.mp4",
+    imageAlt: "Blue glass office tower under a grey sky, seen from the street",
+    detailImage: "/images/service-headquarters-detail.jpg",
+    detailImageAlt: "Glass curtain wall of an office building rising into a blue sky",
     updated: "2026-12-04",
   },
   {
@@ -241,8 +253,11 @@ export const services: Service[] = [
     ],
     drawing: "plan",
     caption: "Typical floor plate, executive suite and open office around the core",
+    // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-interiors.jpg",
-    imageAlt: "",
+    imageAlt: "Spiral staircase with white steel railings, seen from below",
+    detailImage: "/images/service-interiors-detail.jpg",
+    detailImageAlt: "Glass atrium roof on a steel frame, seen from below",
     updated: "2026-12-04",
   },
   {
@@ -277,8 +292,10 @@ export const services: Service[] = [
     ],
     drawing: "section",
     caption: "Section through an existing building, renovation scope",
+    // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-repositioning.jpg",
-    imageAlt: "",
+    video: "/media/service-repositioning.mp4",
+    imageAlt: "Dark glass office tower under an overcast sky, seen from below",
     updated: "2026-12-04",
   },
   {
@@ -313,8 +330,10 @@ export const services: Service[] = [
     ],
     drawing: "plan",
     caption: "Plan review, typical office floor",
+    // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-preconstruction.jpg",
-    imageAlt: "",
+    video: "/media/service-preconstruction.mp4",
+    imageAlt: "Hands pointing to details on a set of architectural blueprints",
     updated: "2026-12-04",
   },
 ];
@@ -324,6 +343,9 @@ export const servicesHub = {
   metaDescription: `Ground-up office buildings, corporate headquarters, Class A interiors, repositioning and preconstruction in ${AREA}.`,
   kicker: "What we build",
   title: "Office construction services",
+  // PLACEHOLDER stock photograph (content/credits.ts).
+  image: "/images/services.jpg",
+  imageAlt: "Downtown Los Angeles office towers seen from below against a pale sky",
   body: `Five ways we serve the owners, developers and occupiers of office buildings across ${AREA}. Each page sets out the scope of the work and how it is delivered.`,
 };
 
@@ -332,13 +354,16 @@ export const servicesHub = {
  * permitted projects exist. TODO-CONFIRM: how each audience is served.
  */
 export const audiencesIntro = {
-  kicker: "Who we serve",
-  title: "Who we build for",
+  label: "Who we serve",
+  lines: ["Who we", "*build for*"],
   body: "Owners, occupiers and the advisers who guide them. Selected work is shared privately, on request.",
 };
-export const audiences: { key: string; label: string; title: string; text: string; drawing: Drawing; href: string; linkLabel: string }[] = [
+// Pictures are PLACEHOLDER stock photographs (content/credits.ts) at /images/audience-{key}.jpg.
+export const audiences: { key: string; label: string; title: string; text: string; drawing: Drawing; href: string; linkLabel: string; image?: string; video?: string; imageAlt?: string }[] = [
   {
     key: "owners",
+    image: "/images/audience-owners.jpg",
+    imageAlt: "New glass office building on a waterfront, with tower cranes and a building under construction beside it",
     label: "Owners & developers",
     title: "New Class A buildings",
     text: "Ground-up office buildings delivered as core and shell or build-to-suit, priced from the first drawings and planned around the tenants they are meant to attract.",
@@ -348,6 +373,8 @@ export const audiences: { key: string; label: string; title: string; text: strin
   },
   {
     key: "occupiers",
+    image: "/images/audience-occupiers.jpg",
+    imageAlt: "Two glass office towers at blue hour, lit from inside, seen from below",
     label: "Corporate occupiers",
     title: "Headquarters & executive floors",
     text: "Headquarters, executive floors and full-floor build-outs, planned around the lease and the move date, with the client floor finished to the standard of the company.",
@@ -357,6 +384,8 @@ export const audiences: { key: string; label: string; title: string; text: strin
   },
   {
     key: "asset-managers",
+    image: "/images/audience-asset-managers.jpg",
+    imageAlt: "Glass skywalk between office buildings, with a sculpted figure inside, against a blue sky",
     label: "Asset & property managers",
     title: "Repositioned buildings",
     text: "Lobbies, amenity floors, spec suites and systems upgrades that raise an existing building’s standing, phased so tenants and visitors are kept clear of the work.",
@@ -366,6 +395,8 @@ export const audiences: { key: string; label: string; title: string; text: strin
   },
   {
     key: "advisers",
+    image: "/images/audience-advisers.jpg",
+    imageAlt: "Steel cables fanning down from a truss against a deep blue sky",
     label: "Architects & owner’s reps",
     title: "A builder at the table early",
     text: "Budgets, constructability reviews and test-fit pricing while the design can still change, then built as drawn, with samples and mock-ups approved before installation.",
@@ -384,9 +415,16 @@ export const projects: { name: string; type: string; details: string; image: str
   // { name: "Confidential law firm", type: "Headquarters", details: "Century City · 32,000 sq ft · 2 floors · Occupied, after-hours", image: "/images/project-1.jpg", imageAlt: "Reception with a stone desk and oak slat ceiling" },
 ];
 
+/** PLACEHOLDER stock film behind the process section (content/credits.ts). */
+export const processMedia = {
+  image: "/images/process.jpg",
+  video: "/media/process.mp4",
+  imageAlt: "Tower crane against an overcast sky beside a building under construction",
+};
+
 export const processIntro = {
-  kicker: "How we work",
-  title: "From the first budget to the last key.",
+  label: "How we work",
+  lines: ["From the first budget", "*to the last key.*"],
   // TODO-CONFIRM: five stages with sign-off.
   body: "Five defined stages, each with its own deliverables and sign-off. They overlap, as they do on any well-run project, but none is skipped.",
 };
@@ -402,12 +440,17 @@ export const process = [
 
 /** TODO-CONFIRM: implies the firm limits how many projects it takes on. */
 export const statement = {
-  kicker: "Our position",
-  quote: "We take on only the work we can give our full attention.",
+  lines: ["We take on only", "the work we can give", "*our full attention.*"],
   attribution: "Huizar Builders",
 };
 
-export const faqTitle = "Questions owners ask about office building construction";
+/** PLACEHOLDER stock photograph beside the questions (content/credits.ts). */
+export const faqMedia = {
+  image: "/images/faq.jpg",
+  imageAlt: "Two glass office facades converging toward the sky",
+};
+
+export const faqTitle = ["Questions owners ask", "*about office building construction*"];
 
 /**
  * Common questions. Answers describe the firm's process in general terms.
@@ -433,8 +476,8 @@ export const testimonials: { quote: string; author: string; context: string }[] 
 export const recognition: string[] = [];
 
 export const inquiry = {
-  kicker: "Start a conversation",
-  title: "Discuss a project.",
+  label: "Start a conversation",
+  lines: ["Discuss", "*a project.*"],
   // TODO-CONFIRM: a principal reviews every inquiry personally.
   body: "Tell us about the building, the floors and the schedule. A principal of the firm reviews every inquiry and will respond personally.",
   note: "Every inquiry is held in confidence.",
@@ -456,4 +499,4 @@ export const inquiry = {
   timelines: ["Within 3 months", "3 – 6 months", "6 – 12 months", "12 months or more", "Feasibility or budgeting only"],
 };
 
-export const footerLine = "Begin with the drawings.";
+export const footerLine = ["Begin with", "*the drawings.*"];

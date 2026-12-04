@@ -1,12 +1,11 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import JumpBar from "@/components/JumpBar";
-import Studio from "@/components/Studio";
-import Numbers from "@/components/Numbers";
+import About from "@/components/About";
 import Expertise from "@/components/Expertise";
+import Commitments from "@/components/Commitments";
 import Work from "@/components/Work";
-import Process from "@/components/Process";
 import Statement from "@/components/Statement";
+import Process from "@/components/Process";
 import Faq from "@/components/Faq";
 import Inquiry from "@/components/Inquiry";
 import Footer from "@/components/Footer";
@@ -22,20 +21,22 @@ export default function Home() {
       <JsonLd data={organizationJsonLd()} />
       <Navbar />
       {/* The page content sits above the footer, which is revealed beneath it. */}
-      <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.5)]">
+      <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.45)]">
         <main>
-          <Hero />
-          <JumpBar />
-          <Studio />
-          <Numbers />
+          {/* The hero holds still while the firm's introduction slides up over it. */}
+          <div className="relative">
+            <Hero />
+            <About />
+          </div>
           <Expertise />
+          <Commitments />
           <Work />
-          <Process />
           <Statement />
-          <Faq items={faqs} title={faqTitle} tone="mist" />
+          <Process />
+          <Faq items={faqs} title={faqTitle} />
           <Inquiry />
         </main>
-        <span data-curtain-end aria-hidden="true" className="block h-px" />
+        <span data-curtain-end aria-hidden="true" className="block h-3 bg-white" />
       </div>
       <Footer />
     </>

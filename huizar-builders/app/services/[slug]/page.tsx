@@ -4,15 +4,15 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ServiceHero from "@/components/ServiceHero";
-import Numbers from "@/components/Numbers";
+import Commitments from "@/components/Commitments";
 import Faq from "@/components/Faq";
 import Inquiry from "@/components/Inquiry";
-import Photo from "@/components/Photo";
+import Photo, { hasMedia } from "@/components/Photo";
 import JsonLd from "@/components/JsonLd";
 import RevealScope from "@/components/motion/RevealScope";
+import Lines, { titleLines } from "@/components/motion/Lines";
 import { services } from "@/content/site";
 import { serviceJsonLd, pageMetadata } from "@/lib/seo";
-import { hasPhoto } from "@/components/Photo";
 
 type Props = { params: { slug: string } };
 
@@ -33,80 +33,90 @@ export default function ServicePage({ params }: Props) {
   if (!s) notFound();
   const related = services.filter((x) => x.slug !== s.slug).slice(0, 3);
   const [lead, ...rest] = s.body;
+  const media = hasMedia(s.image, s.imageAlt, s.video);
 
   return (
     <>
       <JsonLd data={serviceJsonLd(s)} />
       <Navbar />
-      <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.5)]">
+      <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.45)]">
         <main>
-          <ServiceHero kicker={s.kicker} title={s.h1} crumbs={[{ name: "Services", href: "/services" }, { name: s.name }]} />
+          <div className="relative">
+            <ServiceHero kicker={s.kicker} title={s.h1} crumbs={[{ name: "Services", href: "/services" }, { name: s.name }]} />
 
-          {/* Intro band, continuing the hero's blue */}
-          <RevealScope as="section" aria-labelledby="svc-intro" className="field-blue border-t border-white/10 text-white">
-            <div className="bg-cobalt/40">
-              <div className="container-site grid gap-10 py-20 md:py-24 lg:grid-cols-12 lg:gap-0">
-                <h2 id="svc-intro" data-fade className="display text-display-md lg:col-span-4">{s.name}</h2>
-                <div aria-hidden="true" className="hidden lg:col-span-1 lg:flex lg:justify-center"><span className="block h-full w-px bg-white/45" /></div>
-                <div className="space-y-6 text-[1.05rem] leading-[1.75] text-white/85 lg:col-span-7">
-                  <p data-fade>{s.summary}</p>
-                  <p data-fade>{lead}</p>
+            {/* Overview: slides up over the hero. */}
+            <RevealScope as="section" data-header="light" aria-labelledby="svc-intro" className="section-y relative z-10 bg-white">
+              <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-x-10">
+                <div className="lg:col-span-5">
+                  <p data-fade className="label text-navy-900/60">(Overview)</p>
+                  <h2 id="svc-intro" data-lines className="title mt-8 text-display-lg text-navy-900">
+                    <Lines lines={titleLines(s.name)} />
+                  </h2>
+                  <div className="mt-10 max-w-md space-y-5">
+                    <p data-fade className="body-copy">{s.summary}</p>
+                    <p data-fade className="body-copy">{lead}</p>
+                  </div>
+                </div>
+                <figure className="lg:col-span-6 lg:col-start-7">
+                  <div data-strip className="relative aspect-[4/5] overflow-hidden rounded-xl bg-navy-900 lg:aspect-[5/6]">
+                    <div data-img className="absolute inset-0 will-change-transform">
+                      <Photo src={s.image} video={s.video} drawing={s.drawing} alt={s.imageAlt} sizes="(min-width: 1024px) 48vw, 100vw" className="absolute inset-0" />
+                    </div>
+                  </div>
+                  <figcaption className="tiny mt-4 text-navy-900/60">
+                    {media ? s.photoCaption : `(Illustrative drawing · ${s.caption})`}
+                  </figcaption>
+                </figure>
+              </div>
+            </RevealScope>
+          </div>
+
+          {/* Approach and scope, on a plate. */}
+          <RevealScope as="section" data-header="dark" aria-labelledby="svc-scope" className="plate">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_100%_0%,#173a74_0%,rgba(7,22,48,0)_70%)]" />
+            <div className="container-site relative grid gap-14 py-20 md:py-28 lg:grid-cols-12 lg:gap-x-10 lg:py-32">
+              <div className="lg:col-span-5">
+                <p data-fade className="label text-azure-light">(Our approach)</p>
+                <div className="mt-8 space-y-5">
+                  {rest.map((p, i) => <p key={i} data-fade className="text-[0.98rem] leading-[1.75] text-white/75">{p}</p>)}
                 </div>
               </div>
-            </div>
-          </RevealScope>
-
-          {/* Approach and scope */}
-          <RevealScope as="section" aria-labelledby="svc-scope" className="section-y overflow-hidden bg-white">
-            <div className="container-site grid items-start gap-14 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-5">
-                <p data-fade className="kicker text-cobalt">Our approach</p>
-                <div className="mt-6 space-y-5">
-                  {rest.map((p, i) => <p key={i} data-fade className="body-copy">{p}</p>)}
-                </div>
-                <h2 id="svc-scope" data-fade className="kicker mt-14 text-navy-900">What the work includes</h2>
-                <ol className="mt-6 border-t border-rule">
+              <div className="lg:col-span-6 lg:col-start-7">
+                <h2 id="svc-scope" data-lines className="title text-display-md">
+                  <Lines lines={["What the work", "*includes*"]} />
+                </h2>
+                <ol className="mt-10">
                   {s.scope.map((item, i) => (
-                    <li key={item} data-fade className="flex gap-5 border-b border-rule py-4 text-[0.98rem] text-ink/85">
-                      <span className="kicker-sm w-6 shrink-0 pt-[0.2em] text-cobalt">{String(i + 1).padStart(2, "0")}</span>
+                    <li key={item} data-fade className="relative flex gap-6 py-4 text-[0.98rem] text-white/85">
+                      <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-white/15" />
+                      <span className="label w-8 shrink-0 pt-[0.25em] text-azure-light">({i + 1})</span>
                       {item}
                     </li>
                   ))}
                 </ol>
               </div>
-              <figure className="bleed-right lg:sticky lg:top-40 lg:col-span-7 lg:col-start-6">
-                <div data-clip className="relative aspect-[4/3] overflow-hidden bg-navy-900 lg:aspect-[5/4]">
-                  <div data-img className="absolute inset-0 will-change-transform">
-                    <Photo src={s.image} drawing={s.drawing} alt={s.imageAlt} sizes="(min-width: 1024px) 58vw, 100vw" className="absolute inset-0" />
-                  </div>
-                </div>
-                <figcaption className="fig mt-4 flex justify-between gap-6 pr-6 lg:pr-12">
-                  <span>Fig. 01</span>
-                  <span>{hasPhoto(s.image, s.imageAlt) ? s.photoCaption : `Illustrative drawing · ${s.caption}`}</span>
-                </figcaption>
-              </figure>
             </div>
           </RevealScope>
 
-          <Numbers />
+          <Commitments />
 
-          <Faq items={s.faqs} title={`Frequently asked questions about ${s.name.toLowerCase()}`} />
+          <Faq items={s.faqs} title={["Questions about", `*${s.name.toLowerCase()}*`]} />
 
           {/* Related services: internal links between service pages */}
-          <RevealScope as="section" aria-labelledby="svc-related" className="border-t border-rule bg-mist py-20 md:py-28">
+          <RevealScope as="section" data-header="light" aria-labelledby="svc-related" className="bg-white pb-20 md:pb-28">
             <div className="container-site">
-              <h2 id="svc-related" data-fade className="kicker text-navy-900">Related services</h2>
+              <h2 id="svc-related" data-fade className="label text-navy-900/60">(Related services)</h2>
               <ul className="mt-8 grid gap-x-10 md:grid-cols-3">
                 {related.map((r) => (
                   <li key={r.slug} className="relative">
-                    <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-navy-900/20" />
+                    <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-navy-900/15" />
                     <Link href={`/services/${r.slug}`} className="group block py-8">
-                      <p className="fig">{r.kicker}</p>
-                      <p className="display mt-3 flex items-center justify-between gap-4 text-display-sm text-navy-900 transition-colors group-hover:text-cobalt">
+                      <p className="label text-navy-900/60">({r.kicker})</p>
+                      <p className="title mt-4 flex items-center justify-between gap-4 text-display-sm text-navy-900 transition-colors group-hover:text-cobalt">
                         {r.name}
-                        <span aria-hidden="true" className="text-cobalt transition-transform duration-500 ease-expo group-hover:translate-x-2">→</span>
+                        <span aria-hidden="true" className="font-sans transition-transform duration-500 ease-expo group-hover:translate-x-2">→</span>
                       </p>
-                      <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/70">{r.summary}</p>
+                      <p className="mt-3 text-[0.92rem] leading-relaxed text-navy-900/70">{r.summary}</p>
                     </Link>
                   </li>
                 ))}
@@ -116,7 +126,7 @@ export default function ServicePage({ params }: Props) {
 
           <Inquiry defaultType={s.name} />
         </main>
-        <span data-curtain-end aria-hidden="true" className="block h-px" />
+        <span data-curtain-end aria-hidden="true" className="block h-3 bg-white" />
       </div>
       <Footer />
     </>

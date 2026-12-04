@@ -4,6 +4,7 @@ import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Link from "next/link";
 import { site, services, footerLine } from "@/content/site";
 import { licenseLookupUrl } from "@/lib/seo";
+import Lines from "./motion/Lines";
 
 /**
  * Sits beneath the page and is revealed as the content above scrolls away;
@@ -46,44 +47,43 @@ export default function Footer() {
   const tel = site.phone.replace(/[^\d+]/g, "");
 
   return (
-    <footer ref={root} data-footer className="invisible sticky bottom-0 z-0 overflow-hidden bg-navy-950 text-white">
-      <div className="pointer-events-none absolute inset-0 opacity-60 blueprint-grid" />
-      <div data-foot-inner className="container-site relative flex min-h-[100svh] flex-col justify-between pb-8 pt-28">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="display text-display-lg">{footerLine}</p>
-            <a href="/#inquire" className="btn-light mt-10">{site.cta} <span aria-hidden="true">→</span></a>
+    <footer ref={root} data-footer data-header="dark" className="invisible sticky bottom-0 z-0 overflow-hidden bg-[linear-gradient(180deg,#0c2147_0%,#071630_45%,#040b18_100%)] text-white">
+      <div data-foot-inner className="container-site relative flex min-h-[100svh] flex-col justify-between pb-8 pt-32">
+        <div className="grid gap-14 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <p className="title text-display-xl"><Lines lines={footerLine} /></p>
+            <a href="/#inquire" className="pill-light mt-10">{site.cta}</a>
           </div>
-          <nav className="md:col-span-3 md:col-start-7" aria-label="Services">
-            <p className="kicker-sm text-white/50">What we build</p>
-            <ul className="mt-6 space-y-3 text-[1.05rem]">
+          <nav className="md:col-span-3 md:col-start-8" aria-label="Services">
+            <p className="label text-azure-light">(Services)</p>
+            <ul className="mt-6 space-y-3 text-[0.98rem]">
               {services.map((s) => (
-                <li key={s.slug}><Link href={`/services/${s.slug}`} className="text-white/80 transition-colors hover:text-azure-light">{s.name}</Link></li>
+                <li key={s.slug}><Link href={`/services/${s.slug}`} className="text-white/80 transition-colors hover:text-white">{s.name}</Link></li>
               ))}
-              <li><Link href="/services" className="kicker-sm text-white/60 transition-colors hover:text-azure-light">All services →</Link></li>
+              <li><Link href="/services" className="tiny inline-flex min-h-[44px] items-center text-white/65 transition-colors hover:text-white">All services →</Link></li>
             </ul>
           </nav>
-          <div className="md:col-span-3">
-            <p className="kicker-sm text-white/50">Contact</p>
-            <ul className="mt-6 space-y-3 text-[1.05rem] text-white/80">
+          <div className="md:col-span-2">
+            <p className="label text-azure-light">(Contact)</p>
+            <ul className="mt-6 space-y-3 text-[0.98rem] text-white/80">
               <li>{site.serviceArea}</li>
               {site.address && <li>{site.address}</li>}
-              {site.phone && <li><a href={`tel:${tel}`} className="hover:text-azure-light">{site.phone}</a></li>}
-              {site.email && <li><a href={`mailto:${site.email}`} className="hover:text-azure-light">{site.email}</a></li>}
-              {site.linkedin && <li><a href={site.linkedin} target="_blank" rel="noopener" className="hover:text-azure-light">LinkedIn</a></li>}
-              {site.instagram && <li><a href={site.instagram} target="_blank" rel="noopener" className="hover:text-azure-light">Instagram</a></li>}
-              <li><a href="/#inquire" className="hover:text-azure-light">Project inquiries</a></li>
+              {site.phone && <li><a href={`tel:${tel}`} className="hover:text-white">{site.phone}</a></li>}
+              {site.email && <li><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>}
+              {site.linkedin && <li><a href={site.linkedin} target="_blank" rel="noopener" className="hover:text-white">LinkedIn</a></li>}
+              {site.instagram && <li><a href={site.instagram} target="_blank" rel="noopener" className="hover:text-white">Instagram</a></li>}
+              <li><a href="/#inquire" className="hover:text-white">Project inquiries</a></li>
             </ul>
           </div>
         </div>
 
         <div>
-          <div aria-hidden="true" className="mt-16 flex justify-between overflow-hidden font-serif text-[22vw] leading-[0.8] tracking-[-0.01em] text-white">
+          <div aria-hidden="true" className="mt-16 flex justify-between overflow-hidden font-serif text-[21vw] leading-[0.8] tracking-[-0.01em] text-white">
             {"HUIZAR".split("").map((l, i) => (
               <span key={i} data-foot-letter className="inline-block">{l}</span>
             ))}
           </div>
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/55 md:flex-row md:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/60 md:flex-row md:justify-between">
             <p>© {year} {site.name}. All rights reserved.</p>
             {site.licenseNumber && (
               <p>

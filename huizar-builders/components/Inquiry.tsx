@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { inquiry, site } from "@/content/site";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
-import Split from "./motion/Split";
+import { reveals } from "@/lib/reveal";
+import Lines from "./motion/Lines";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -17,7 +18,7 @@ function Select({ name, label, options, required, defaultValue = "" }: { name: s
             <option key={o} value={o}>{o}</option>
           ))}
         </select>
-        <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-cobalt">↓</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 h-1.5 w-1.5 -translate-y-[70%] rotate-45 border-b border-r border-navy-900/60" />
       </span>
     </label>
   );
@@ -31,13 +32,10 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
   useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
-      gsap.from("[data-inq-title] [data-word]", {
-        yPercent: 110, stagger: 0.06, duration: 1.4,
-        scrollTrigger: { trigger: root.current, start: "top 65%" },
-      });
-      gsap.from("[data-inq-fade], form > *", {
-        y: 26, autoAlpha: 0, stagger: 0.04, duration: 1.1,
-        scrollTrigger: { trigger: root.current, start: "top 55%" },
+      reveals(root.current!);
+      gsap.from("form > *", {
+        y: 22, autoAlpha: 0, stagger: 0.04, duration: 1.2,
+        scrollTrigger: { trigger: "form", start: "top 80%" },
       });
     });
   }, root);
@@ -61,27 +59,27 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
   const tel = site.phone.replace(/[^\d+]/g, "");
 
   return (
-    <section ref={root} id="inquire" aria-labelledby="inquire-title" className="section-y relative border-t border-rule bg-white text-navy-900">
+    <section ref={root} id="inquire" data-header="light" aria-labelledby="inquire-title" className="section-y relative bg-white text-navy-900">
       <div className="container-site grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p data-inq-fade className="kicker text-cobalt">{inquiry.kicker}</p>
-          <h2 id="inquire-title" data-inq-title className="display mt-5 text-display-xl">
-            <Split text={inquiry.title} />
+          <p data-fade className="label text-navy-900/60">({inquiry.label})</p>
+          <h2 id="inquire-title" data-lines className="title mt-8 text-display-xl">
+            <Lines lines={inquiry.lines} />
           </h2>
-          <p data-inq-fade className="body-copy mt-8 max-w-md">{inquiry.body}</p>
-          <p data-inq-fade className="mt-5 max-w-md text-sm leading-relaxed text-ink/75">{inquiry.note}</p>
+          <p data-fade className="body-copy mt-10 max-w-md">{inquiry.body}</p>
+          <p data-fade className="label mt-6 max-w-md text-navy-900/60">({inquiry.note})</p>
 
           {(site.phone || site.email) && (
-            <dl className="mt-12 space-y-6 border-t border-rule pt-8">
+            <dl className="mt-12 space-y-6 border-t border-navy-900/15 pt-8">
               {site.phone && (
                 <div>
-                  <dt className="kicker-sm text-ink/75">Telephone</dt>
+                  <dt className="tiny text-navy-900/60">Telephone</dt>
                   <dd className="mt-2 font-serif text-2xl"><a href={`tel:${tel}`} className="hover:text-cobalt">{site.phone}</a></dd>
                 </div>
               )}
               {site.email && (
                 <div>
-                  <dt className="kicker-sm text-ink/75">Email</dt>
+                  <dt className="tiny text-navy-900/60">Email</dt>
                   <dd className="mt-2 font-serif text-2xl"><a href={`mailto:${site.email}`} className="hover:text-cobalt">{site.email}</a></dd>
                 </div>
               )}
@@ -91,13 +89,13 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
 
         <div className="lg:col-span-6 lg:col-start-7">
           {status === "sent" ? (
-            <div className="field-blue p-10 text-white md:p-14" role="status">
-              <p className="kicker text-azure-light">Received</p>
-              <p className="display mt-6 text-display-md">Thank you.</p>
+            <div className="rounded-2xl bg-[linear-gradient(160deg,#0c2147_0%,#071630_100%)] p-10 text-white md:p-14" role="status">
+              <p className="label text-azure-light">(Received)</p>
+              <p className="title mt-6 text-display-md">Thank <em className="italic">you.</em></p>
               <p className="mt-6 leading-relaxed text-white/80">{inquiry.thanks}</p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            <form onSubmit={submit} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:pt-16">
               {/* Honeypot: hidden from people, filled in by bots. */}
               <input type="text" name="nickname" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
@@ -134,9 +132,8 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
               </label>
 
               <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-                <button type="submit" disabled={status === "sending"} className="btn-cobalt !px-9 !py-5 disabled:opacity-60">
+                <button type="submit" disabled={status === "sending"} className="pill-dark !px-9 disabled:opacity-60">
                   {status === "sending" ? "Sending…" : inquiry.cta}
-                  <span aria-hidden="true">→</span>
                 </button>
                 {status === "error" && (
                   <p className="text-sm text-red-700" role="alert">

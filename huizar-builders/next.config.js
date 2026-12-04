@@ -11,6 +11,6 @@ module.exports = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 828, 1080, 1440, 1920, 2560],
+    deviceSizes: [640, 828, 1080, 1440, 1920, 2560, 3840],
   },
 };

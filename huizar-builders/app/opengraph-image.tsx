@@ -6,5 +6,5 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  return renderOg(hero.kicker, `${hero.titleLine1} ${hero.titleLine2}`);
+  return renderOg(hero.kicker, hero.lines.join(" ").replace(/\*/g, ""));
 }

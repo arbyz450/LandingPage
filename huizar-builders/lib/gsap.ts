@@ -15,6 +15,8 @@ export { gsap, ScrollTrigger, useGSAP };
 /** Matches desktop-class devices where heavier scroll choreography is appropriate. */
 export const MOTION = "(prefers-reduced-motion: no-preference)";
 export const DESKTOP = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+/** Large screens, where sections may pin and stack. */
+export const LARGE = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 
 
 /**

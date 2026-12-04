@@ -3,42 +3,64 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; --hdr: 76px; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-white text-ink font-sans antialiased;
+    @apply bg-white font-sans text-navy-900 antialiased;
     font-feature-settings: "kern", "liga";
     text-rendering: optimizeLegibility;
   }
-  ::selection { @apply bg-cobalt text-white; }
+  ::selection { @apply bg-navy-900 text-white; }
   :focus-visible { outline: 2px solid #5b8cff; outline-offset: 3px; }
 }
 
 @layer components {
-  /* Bold grotesque label: the voice of the drawing set. */
-  .kicker { @apply font-sans text-[0.8rem] font-bold uppercase leading-tight tracking-[0.03em]; font-stretch: 108%; }
-  .kicker-sm { @apply font-sans text-[0.66rem] font-semibold uppercase tracking-[0.14em]; font-stretch: 105%; }
-  /* Heavy expanded grotesque, used only for the hero title. */
-  .grand { @apply font-sans font-extrabold uppercase; font-stretch: 116%; }
+  /* Section labels, set like a monograph's running heads: "(The firm)". */
+  .label { @apply font-serif text-[0.8rem] italic uppercase leading-none tracking-[0.04em]; }
+  /* Titles: capitals in the hairline serif. */
+  .title { @apply font-serif font-normal uppercase; }
   .display { @apply font-serif font-normal; }
+  /* Small tracked capitals for metadata and buttons. */
+  .tiny { @apply font-sans text-[0.68rem] font-medium uppercase tracking-[0.16em]; }
   .container-site { @apply mx-auto w-full max-w-site px-6 md:px-12; }
-  /* One vertical rhythm for every section. */
-  .section-y { @apply py-24 md:py-36 lg:py-44; }
-  .body-copy { @apply text-[1.02rem] leading-[1.75] text-ink/80; }
-  .fig { @apply font-sans text-[0.68rem] uppercase tracking-[0.16em] text-ink/75; }
-  .btn {
-    @apply relative inline-flex items-center justify-center gap-3 px-7 py-4 text-[0.74rem] font-bold uppercase
-      tracking-[0.08em] transition-colors duration-300;
-    font-stretch: 108%;
+  .section-y { @apply py-28 md:py-40 lg:py-48; }
+  .body-copy { @apply text-[0.98rem] leading-[1.75] text-navy-900/70; }
+
+  /* A dark plate: a rounded panel set into the white page. */
+  .plate { @apply relative mx-2 overflow-hidden rounded-2xl bg-navy-900 text-white md:mx-3 md:rounded-plate; }
+
+  .pill {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-3 rounded-full px-6 font-sans text-[0.7rem]
+      font-medium uppercase tracking-[0.16em] transition-colors duration-500;
   }
-  .btn-cobalt { @apply btn bg-cobalt text-white shadow-[0_6px_18px_-6px_rgba(11,79,150,0.6)] hover:bg-navy-800; }
-  .btn-light { @apply btn bg-white text-navy-900 hover:bg-ice; }
-  .btn-line { @apply btn border border-white/40 text-white hover:border-white hover:bg-white hover:text-navy-900; }
-  .arrow-link { @apply inline-flex items-center gap-2 font-serif text-[1.05rem] text-navy-900 transition-colors hover:text-cobalt; }
+  .pill-light { @apply pill bg-white text-navy-900 hover:bg-ice; }
+  .pill-dark { @apply pill bg-navy-900 text-white hover:bg-cobalt; }
+  .pill-line-light { @apply pill border border-white/35 text-white hover:border-white hover:bg-white hover:text-navy-900; }
+  .pill-line-dark { @apply pill border border-navy-900/25 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-white; }
+
   .field {
-    @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 py-3 text-lg text-navy-900
-      placeholder:text-navy-900/30 focus:border-cobalt focus:outline-none focus:ring-0 transition-colors;
+    @apply w-full rounded-none border-0 border-b border-navy-900/20 bg-transparent px-0 py-3 text-base text-navy-900
+      transition-colors placeholder:text-navy-900/35 focus:border-navy-900 focus:outline-none focus:ring-0;
   }
-  .field-label { @apply kicker-sm block text-ink/75; }
+  .field-label { @apply tiny block text-navy-900/60; }
+
+  /* Frosted card with its corners cut in a quarter circle. */
+  .notched {
+    --r: 14px;
+    -webkit-mask:
+      radial-gradient(var(--r) at 0 0, #0000 98%, #000) top left,
+      radial-gradient(var(--r) at 100% 0, #0000 98%, #000) top right,
+      radial-gradient(var(--r) at 0 100%, #0000 98%, #000) bottom left,
+      radial-gradient(var(--r) at 100% 100%, #0000 98%, #000) bottom right;
+    -webkit-mask-size: 51% 51%;
+    -webkit-mask-repeat: no-repeat;
+    mask:
+      radial-gradient(var(--r) at 0 0, #0000 98%, #000) top left,
+      radial-gradient(var(--r) at 100% 0, #0000 98%, #000) top right,
+      radial-gradient(var(--r) at 0 100%, #0000 98%, #000) bottom left,
+      radial-gradient(var(--r) at 100% 100%, #0000 98%, #000) bottom right;
+    mask-size: 51% 51%;
+    mask-repeat: no-repeat;
+  }
 }
 
 /* Lenis smooth scroll */
@@ -46,26 +68,6 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
-
-/* The header slides away on scroll down; the jump bar follows it up. */
-html.hdr-hidden { --hdr: 0px; }
-
-/* Deep navy-to-cobalt field with faint vertical striations, like a blueprint wash. */
-.field-blue {
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 9px),
-    linear-gradient(100deg, #0c2147 0%, #0b3a78 48%, #0b4f96 100%);
-}
-
-/* Blueprint grid used behind drawings */
-.blueprint-grid {
-  background-image:
-    linear-gradient(rgba(156, 188, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(156, 188, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(rgba(156, 188, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(156, 188, 255, 0.035) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-}
 
 /* Accordion: animates to the content's natural height. */
 .acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
@@ -75,18 +77,21 @@ html.hdr-hidden { --hdr: 0px; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Hero opening sequence: pure CSS, so it plays from the first paint. */
+/* Opening sequence: pure CSS, so it plays from the first paint. The drawing is
+   uncovered from the bottom up, the title rises line by line, then the rest. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-intro [data-word] {
-    animation: hero-rise 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
-    animation-delay: calc(0.1s + var(--i, 0) * 0.08s);
+  .hero-intro [data-hero-wipe] { animation: hero-wipe 1.7s cubic-bezier(0.77, 0, 0.18, 1) both; }
+  .hero-intro [data-line] {
+    animation: hero-rise 1.5s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.12s);
   }
   .hero-intro [data-hero-fade] {
-    animation: hero-fade 1.2s cubic-bezier(0.19, 1, 0.22, 1) both;
-    animation-delay: calc(0.5s + var(--i, 0) * 0.08s);
+    animation: hero-fade 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation-delay: calc(1s + var(--i, 0) * 0.12s);
   }
-  .hero-intro .t { animation: hero-fade-in 1s ease-out 1s both; }
+  .hero-intro .t { animation: hero-fade-in 1s ease-out 1.4s both; }
   .hero-intro [data-hero-photo] { animation: hero-zoom 2.4s cubic-bezier(0.19, 1, 0.22, 1) both; }
+  .rule-intro { animation: hero-rule 1.8s cubic-bezier(0.77, 0, 0.18, 1) 0.7s both; transform-origin: left; }
 }
 /* The drawing draws itself line by line on larger screens; on phones, where
    hundreds of animated strokes cost real rendering time, it simply fades in. */
@@ -94,17 +99,35 @@ html.hdr-hidden { --hdr: 0px; }
   .hero-intro .d {
     stroke-dasharray: 1;
     animation: hero-draw 1.8s ease-in-out both;
-    animation-delay: var(--dd, 0s);
+    animation-delay: calc(0.6s + var(--dd, 0s));
   }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-  .hero-intro [data-hero-drawing] { animation: hero-fade-in 1.6s ease-out 0.2s both; }
+  .hero-intro [data-hero-drawing] { animation: hero-fade-in 1.6s ease-out 0.4s both; }
 }
+@keyframes hero-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hero-rule { from { transform: scaleX(0); } }
 @keyframes hero-zoom { from { transform: scale(1.18); } to { transform: scale(1.04); } }
 @keyframes hero-rise { from { transform: translateY(110%); } }
-@keyframes hero-fade { from { opacity: 0; transform: translateY(20px); } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(16px); } }
 @keyframes hero-fade-in { from { opacity: 0; } }
 @keyframes hero-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Placeholder drawings stay alive, like a film on a loop: a slow drift, and a
+   soft band of light that crosses the sheet now and then. Transform-only, so
+   it runs on the compositor; switched off for reduced motion. */
+.sweep { pointer-events: none; overflow: hidden; }
+.sweep::after {
+  content: ""; position: absolute; inset: -20% -60%;
+  background: linear-gradient(100deg, transparent 42%, rgba(156, 188, 255, 0.09) 50%, transparent 58%);
+  transform: translateX(-60%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ambient { animation: ambient-drift 26s ease-in-out infinite alternate; will-change: transform; }
+  .sweep::after { animation: sweep 11s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+}
+@keyframes ambient-drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); } }
+@keyframes sweep { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -113,7 +136,7 @@ html.hdr-hidden { --hdr: 0px; }
 select.field option { color: #071630; }
 @keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
 
-/* Lets a figure run off the right edge of the page while its text stays on the grid. */
+/* Lets a track run off the right edge of the page while its heading stays on the grid. */
 @media (min-width: 1024px) {
   .bleed-right { margin-right: calc(-1 * max(3rem, (100vw - 92rem) / 2 + 3rem)); }
 }

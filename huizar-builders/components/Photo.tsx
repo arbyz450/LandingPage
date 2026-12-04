@@ -1,40 +1,47 @@
 import Image from "next/image";
 import availableJson from "@/content/images.generated.json";
+import LiveVideo from "./LiveVideo";
 
-const available: string[] = availableJson;
-
-const present = new Set(available);
+const present = new Set<string>(availableJson);
 
 /**
- * A photograph is shown only when the file exists AND it has a written
- * description, so no image ever goes live without honest alt text.
+ * A photograph or film is shown only when the file exists AND it has a
+ * written description, so nothing goes live without honest alt text.
  */
-export const hasPhoto = (src: string, alt: string) => present.has(src) && alt.trim().length > 0;
+export const hasPhoto = (src: string | undefined, alt: string) => !!src && present.has(src) && alt.trim().length > 0;
+export const hasMedia = (src: string | undefined, alt: string, video?: string) => hasPhoto(src, alt) || hasPhoto(video, alt);
 
 type Props = {
-  src: string;
+  src?: string;
   alt: string;
-  /** Which architectural drawing shows until the real photograph exists. */
+  /** A short silent film (public/media/*.mp4). Plays on its own, muted and looping, once the file exists. */
+  video?: string;
+  /** Which architectural drawing shows until a photograph or film exists. */
   drawing?: "elevation" | "plan" | "section";
   /** Rendered width hint, so the browser downloads the right size. */
   sizes?: string;
   /** Load immediately (use only for the first image on screen). */
   priority?: boolean;
+  /** Slow, ambient movement on the placeholder drawing, so it reads as live. */
+  ambient?: boolean;
   className?: string;
 };
 
-const GRID =
-  "linear-gradient(rgba(156,188,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(156,188,255,0.07) 1px, transparent 1px)";
-
 /**
- * A photograph served through next/image (resized, AVIF/WebP, lazy-loaded).
- * Until the file exists in public/images (and has alt text), an architectural
- * drawing shows instead, and no request is made for the missing file.
+ * Media in three states, best first: a live film (muted, looping, inline, no
+ * play button, like a moving photograph); a photograph served through
+ * next/image; or, until either exists, an architectural drawing that drifts
+ * slowly, so the page never shows an empty frame and never requests a file
+ * that is not there.
  */
-export default function Photo({ src, alt, drawing = "elevation", sizes = "100vw", priority, className = "" }: Props) {
+export default function Photo({ src, alt, video, drawing = "elevation", sizes = "100vw", priority, ambient = true, className = "" }: Props) {
   // Keep a caller's absolute positioning; otherwise position for next/image's fill.
   const position = /\babsolute\b/.test(className) ? "" : "relative";
-  if (hasPhoto(src, alt)) {
+  const photo = hasPhoto(src, alt);
+  if (video && hasPhoto(video, alt)) {
+    return <LiveVideo src={video} poster={photo ? src : undefined} label={alt} className={`${position} ${className}`} />;
+  }
+  if (photo && src) {
     return (
       <div className={`${position} overflow-hidden bg-navy-900 ${className}`}>
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
@@ -42,13 +49,15 @@ export default function Photo({ src, alt, drawing = "elevation", sizes = "100vw"
     );
   }
   return (
-    <div
-      aria-hidden="true"
-      className={`${position} overflow-hidden bg-navy-900 bg-cover bg-center ${className}`}
-      style={{
-        backgroundImage: `url(/blueprints/${drawing}.svg), ${GRID}, radial-gradient(120% 90% at 70% 20%, #14305f 0%, #071630 60%, #040b18 100%)`,
-        backgroundSize: "cover, 80px 80px, 80px 80px, cover",
-      }}
-    />
+    <div aria-hidden="true" className={`${position} overflow-hidden bg-navy-900 ${className}`}>
+      <div
+        className={`absolute -inset-[4%] bg-cover bg-center ${ambient ? "ambient" : ""}`}
+        style={{
+          backgroundImage: `url(/blueprints/${drawing}.svg), radial-gradient(120% 90% at 70% 15%, #173a74 0%, #0c2147 45%, #071630 100%)`,
+          backgroundSize: "cover, cover",
+        }}
+      />
+      {ambient && <div className="sweep absolute inset-0" />}
+    </div>
   );
 }

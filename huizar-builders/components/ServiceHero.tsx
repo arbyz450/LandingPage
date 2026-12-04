@@ -1,13 +1,15 @@
 "use client";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import Link from "next/link";
 import { gsap, useGSAP, MOTION } from "@/lib/gsap";
 import { elevationSvg } from "./blueprintMarkup";
 import Split from "./motion/Split";
-import type { Service } from "@/content/site";
+import { site } from "@/content/site";
 
-/** The opening of a service page: breadcrumb, "What we build", the service name set large. */
-export default function ServiceHero({ service }: { service: Service }) {
+type Crumb = { name: string; href?: string };
+
+/** The opening of an inner page: breadcrumb, a kicker, then the keyword heading set large. */
+export default function ServiceHero({ kicker, title, crumbs, note = site.serviceArea }: { kicker: string; title: string; crumbs: Crumb[]; note?: string }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -41,20 +43,22 @@ export default function ServiceHero({ service }: { service: Service }) {
         <nav aria-label="Breadcrumb" data-hero-fade style={{ ["--i" as string]: 0 }}>
           <ol className="kicker-sm flex flex-wrap items-center gap-2 text-white/65">
             <li><Link href="/" className="hover:text-white">Home</Link></li>
-            <li aria-hidden="true">/</li>
-            <li><Link href="/#expertise" className="hover:text-white">What we build</Link></li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-white">{service.name}</li>
+            {crumbs.map((c) => (
+              <Fragment key={c.name}>
+                <li aria-hidden="true">/</li>
+                <li {...(c.href ? {} : { "aria-current": "page" as const })} className={c.href ? "" : "text-white"}>
+                  {c.href ? <Link href={c.href} className="hover:text-white">{c.name}</Link> : c.name}
+                </li>
+              </Fragment>
+            ))}
           </ol>
         </nav>
         <div data-sh-title className="will-change-transform">
-          <h1>
-            <span data-hero-fade style={{ ["--i" as string]: 1 }} className="kicker mb-4 block text-[0.85rem] text-white md:text-base">What we build</span>
-            <span className="grand block max-w-6xl text-[clamp(2.6rem,6.6vw,6.75rem)] leading-[0.92]">
-              <Split text={service.name} />
-            </span>
+          <p data-hero-fade style={{ ["--i" as string]: 1 }} className="kicker mb-4 text-[0.85rem] text-white md:text-base">{kicker}</p>
+          <h1 className="grand max-w-6xl text-[clamp(2.4rem,5.6vw,5.5rem)] leading-[0.94]">
+            <Split text={title} />
           </h1>
-          <p data-hero-fade style={{ ["--i" as string]: 3 }} className="kicker-sm mt-8 text-white/70">{service.kicker}</p>
+          <p data-hero-fade style={{ ["--i" as string]: 3 }} className="kicker-sm mt-8 text-white/70">{note}</p>
         </div>
       </div>
     </section>

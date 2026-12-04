@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Link from "next/link";
 import { site, services, footerLine } from "@/content/site";
+import { licenseLookupUrl } from "@/lib/seo";
 
 /**
  * Sits beneath the page and is revealed as the content above scrolls away;
@@ -59,6 +60,7 @@ export default function Footer() {
               {services.map((s) => (
                 <li key={s.slug}><Link href={`/services/${s.slug}`} className="text-white/80 transition-colors hover:text-azure-light">{s.name}</Link></li>
               ))}
+              <li><Link href="/services" className="kicker-sm text-white/60 transition-colors hover:text-azure-light">All services →</Link></li>
             </ul>
           </nav>
           <div className="md:col-span-3">
@@ -83,7 +85,15 @@ export default function Footer() {
           </div>
           <div className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/55 md:flex-row md:justify-between">
             <p>© {year} {site.name}. All rights reserved.</p>
-            {site.licenseNumber && <p>California Contractor License #{site.licenseNumber}</p>}
+            {site.licenseNumber && (
+              <p>
+                CSLB Lic. No.{" "}
+                <a href={licenseLookupUrl(site.licenseNumber)} target="_blank" rel="noopener" className="underline decoration-white/30 underline-offset-2 hover:text-white">
+                  {site.licenseNumber}
+                </a>
+                {site.licenseClass && ` · ${site.licenseClass}`}
+              </p>
+            )}
             <p>{site.tagline}</p>
           </div>
         </div>

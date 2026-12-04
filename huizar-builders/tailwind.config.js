@@ -26,7 +26,7 @@ module.exports = {
       letterSpacing: { luxe: "0.3em" },
       // One fluid type scale for every headline on the site.
       fontSize: {
-        "display-2xl": ["clamp(3.4rem, 9.6vw, 10.5rem)", { lineHeight: "0.88", letterSpacing: "-0.015em" }],
+        "display-2xl": ["clamp(3rem, 9.6vw, 10.5rem)", { lineHeight: "0.88", letterSpacing: "-0.015em" }],
         "display-xl": ["clamp(2.8rem, 6.4vw, 6.75rem)", { lineHeight: "0.98", letterSpacing: "-0.015em" }],
         "display-lg": ["clamp(2.25rem, 4.4vw, 4.5rem)", { lineHeight: "1.04", letterSpacing: "-0.01em" }],
         "display-md": ["clamp(2rem, 3.2vw, 3.25rem)", { lineHeight: "1.08", letterSpacing: "-0.005em" }],

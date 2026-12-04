@@ -4,7 +4,7 @@ import Link from "next/link";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { expertiseIntro, services } from "@/content/site";
 import Split from "./motion/Split";
-import Photo from "./Photo";
+import Photo, { hasPhoto } from "./Photo";
 
 const featured = services.slice(0, 3);
 const others = services.slice(3);
@@ -86,7 +86,7 @@ export default function Expertise() {
                   </div>
                   <figcaption className="fig mt-4 flex justify-between gap-6">
                     <span>Fig. {String(i + 2).padStart(2, "0")}</span>
-                    <span>{s.caption}</span>
+                    <span>{hasPhoto(s.image, s.imageAlt) ? s.photoCaption : `Illustrative drawing · ${s.caption}`}</span>
                   </figcaption>
                 </figure>
               </article>

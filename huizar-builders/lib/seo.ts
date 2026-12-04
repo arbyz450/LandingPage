@@ -1,9 +1,26 @@
-import { site, services, faqs as homeFaqs, type Service } from "@/content/site";
+import type { Metadata } from "next";
+import { site, services, servicesHub, faqs as homeFaqs, type Service } from "@/content/site";
 
 /** The public address of the site. Set NEXT_PUBLIC_SITE_URL in production. */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || site.url).replace(/\/$/, "");
 
 const orgId = `${siteUrl}/#organization`;
+/** A named reference to the firm, so each page's schema stands on its own. */
+const provider = { "@type": "GeneralContractor", "@id": orgId, name: site.name, url: siteUrl };
+
+/**
+ * Per-page metadata: its own canonical, Open Graph and Twitter card. Every page
+ * sets all three, so Next's shallow merge never drops a field from the layout.
+ */
+export function pageMetadata({ title, description, path, absolute = true }: { title: string; description: string; path: string; absolute?: boolean }): Metadata {
+  return {
+    title: absolute ? { absolute: title } : title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", siteName: site.name, locale: "en_US", url: path, title, description },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 /** Only the facts that are actually filled in are published. */
 function contactFacts() {
@@ -31,7 +48,15 @@ export function organizationJsonLd() {
       image: `${siteUrl}/opengraph-image`,
       logo: `${siteUrl}/icon.svg`,
       areaServed,
-      knowsAbout: services.map((s) => s.name),
+      knowsAbout: [
+        "Class A office construction",
+        "Corporate headquarters construction",
+        "Executive floor and boardroom build-outs",
+        "Office tenant improvements",
+        "Office building renovation and repositioning",
+        "Spec suites",
+        "Office preconstruction",
+      ],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Office building construction services",
@@ -41,7 +66,14 @@ export function organizationJsonLd() {
         })),
       },
       ...(site.licenseNumber
-        ? { hasCredential: { "@type": "EducationalOccupationalCredential", credentialCategory: "license", name: `California Contractor License #${site.licenseNumber}` } }
+        ? {
+            hasCredential: {
+              "@type": "EducationalOccupationalCredential",
+              credentialCategory: "license",
+              name: `California Contractor License #${site.licenseNumber}${site.licenseClass ? `, ${site.licenseClass}` : ""}`,
+              recognizedBy: { "@type": "GovernmentOrganization", name: "Contractors State License Board", url: "https://www.cslb.ca.gov" },
+            },
+          }
         : {}),
       ...contactFacts(),
     },
@@ -77,7 +109,7 @@ export function serviceJsonLd(s: Service) {
       serviceType: s.name,
       description: s.metaDescription,
       url,
-      provider: { "@id": orgId },
+      provider,
       areaServed,
     },
     {
@@ -85,7 +117,7 @@ export function serviceJsonLd(s: Service) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-        { "@type": "ListItem", position: 2, name: "What we build", item: `${siteUrl}/#expertise` },
+        { "@type": "ListItem", position: 2, name: "Services", item: `${siteUrl}/services` },
         { "@type": "ListItem", position: 3, name: s.name, item: url },
       ],
     },
@@ -93,3 +125,34 @@ export function serviceJsonLd(s: Service) {
   ];
 }
 
+
+export function servicesHubJsonLd() {
+  const url = `${siteUrl}/services`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      url,
+      name: servicesHub.title,
+      description: servicesHub.metaDescription,
+      about: provider,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: services.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `${siteUrl}/services/${s.slug}` })),
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "Services", item: url },
+      ],
+    },
+  ];
+}
+
+/** CSLB's public lookup for a license number, linked from the footer. */
+export const licenseLookupUrl = (n: string) =>
+  `https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=${encodeURIComponent(n)}`;

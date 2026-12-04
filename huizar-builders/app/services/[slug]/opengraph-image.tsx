@@ -11,5 +11,5 @@ export function generateStaticParams() {
 
 export default function Image({ params }: { params: { slug: string } }) {
   const s = services.find((x) => x.slug === params.slug);
-  return renderOg("What we build", s?.name ?? site.name);
+  return renderOg(s?.kicker ?? "What we build", s?.name ?? site.name);
 }

@@ -11,8 +11,10 @@ import Faq from "@/components/Faq";
 import Inquiry from "@/components/Inquiry";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { faqTitle, faqs } from "@/content/site";
-import { organizationJsonLd } from "@/lib/seo";
+import { faqTitle, faqs, site } from "@/content/site";
+import { organizationJsonLd, pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ title: site.seo.title, description: site.seo.description, path: "/" });
 
 export default function Home() {
   return (

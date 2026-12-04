@@ -1,3 +1,61 @@
+# Office-building positioning and SEO (December 2026)
+
+Research for the site's move to luxury office buildings. Sources were search results, broker
+reports and competitor project pages; several competitor sites (dpr.com, clunegc.com,
+howardbuilding.com) and Google's developer docs could not be opened from the research
+environment, and no keyword-volume tool was available. Check volumes in Keyword Planner or
+Search Console after launch.
+
+## Who buys and how they search
+- **High-end office work is relationship- and RFP-driven.** Landlords keep preferred contractor
+  lists; corporate teams hire owner's reps (JLL, CBRE, Cresa) before choosing a site. The site's
+  main job is to win the shortlist and the verification search ("Huizar Builders", "Huizar
+  Builders license"), plus a few qualified non-branded terms. Volume is not the goal.
+- **Head terms are owned by national GCs** (McCarthy, Turner, Swinerton) and directories. A new
+  site can rank for mid- and long-tail terms that combine an office type, a quality signal and a
+  place: "Class A office tenant improvements Los Angeles", "corporate headquarters construction".
+- **Two audiences, two vocabularies.** Occupiers search tenant improvement, build-out, executive
+  floor, boardroom. Owners and asset managers search repositioning, lobby renovation, amenity
+  floor, spec suite. Each gets its own page.
+- **Where the money is in LA office**: Century City, Beverly Hills, Brentwood, Santa Monica and
+  Playa Vista; finance and law anchor the market and trophy/Class A product takes most leasing
+  (Avison Young, Newmark, 2026). In Ventura County: Westlake Village, Thousand Oaks, Camarillo.
+
+## Voice
+- Use: Class A, trophy (sparingly), headquarters, executive floor, client floor, boardroom,
+  interconnecting stair, core and shell, build-to-suit, spec suite, amenity floor, occupied
+  building, after-hours, phasing, long-lead, constructability, work letter, millwork, stone.
+- Avoid in headings: "luxury" (pulls residential and furniture intent; used once in body copy on
+  the interiors page, where "luxury office interiors" has real intent). Avoid superlatives
+  (premier, world-class, best-in-class), sales language (free estimate, affordable) and all
+  residential words (home, estate, dream, hillside).
+- Wrong-intent terms, also useful as Google Ads negatives: cheap, handyman, cubicle installation,
+  modular/portable office, office shed, "executive suites" alone (means serviced offices).
+
+## What changed on the site
+- One page per keyword cluster: `/services/office-buildings`, `/corporate-headquarters`,
+  `/office-interiors`, `/office-renovation`, `/preconstruction`, plus a `/services` hub so the
+  breadcrumbs point at a real page.
+- Keyword-bearing H1s (home: "General contractor · [area] Office Buildings built to the standard
+  of their address."), one city in each title so titles stay at 60 characters or fewer, and
+  descriptions that repeat each page's head term.
+- Each page sets its own canonical; the sitemap uses real content dates; preview deployments
+  are blocked from indexing; heading text is no longer duplicated for screen readers.
+- Proof without invention: four process commitments set as words, not figures (a large "1" or
+  "100%" reads as a statistic); "Who we build for" replaces a project gallery until real,
+  permitted projects exist; photos require written alt text before they appear.
+- Two independent reviews (honesty and SEO/voice) were applied to the copy: absolute promises
+  ("built as drawn", "visitors kept clear at all times", "surprises found on paper") were
+  softened into how the work is planned, since a website can be read as a representation.
+
+## Off-site
+Google Business Profile ("General contractor", service-area business), identical name, address
+and phone on CSLB, LinkedIn, BuildZoom and The Blue Book, real B2B reviews only, and the CSLB
+license number on every page. FAQ rich results are no longer shown for most sites, so FAQ
+markup is kept only because it matches visible text.
+
+---
+
 # How luxury builders design websites for high-net-worth clients
 
 Research behind the Huizar Builders site (December 2026). Firms looked at: Whipple Russell

@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { studio } from "@/content/site";
 import Split from "./motion/Split";
-import Photo from "./Photo";
+import Photo, { hasPhoto } from "./Photo";
 import { scrollToId } from "./Navbar";
 
 /** The firm in brief: editorial text on the grid, a drawing that runs off the page. */
@@ -58,12 +58,12 @@ export default function Studio() {
         <figure className="bleed-right lg:col-span-7 lg:col-start-6">
           <div data-studio-clip className="relative aspect-[4/3] overflow-hidden bg-navy-900 lg:aspect-[16/11]">
             <div data-studio-img className="absolute inset-0 will-change-transform">
-              <Photo src="/images/studio.jpg" drawing="section" alt="A Huizar Builders office building under construction" sizes="(min-width: 1024px) 60vw, 100vw" className="absolute inset-0" />
+              <Photo src={studio.image} drawing="section" alt={studio.imageAlt} sizes="(min-width: 1024px) 60vw, 100vw" className="absolute inset-0" />
             </div>
           </div>
           <figcaption className="fig mt-4 flex justify-between gap-6 pr-6 lg:pr-12">
             <span>Fig. 01</span>
-            <span>Building section, typical office tower</span>
+            <span>{hasPhoto(studio.image, studio.imageAlt) ? studio.photoCaption : `Illustrative drawing · ${studio.caption}`}</span>
           </figcaption>
         </figure>
       </div>

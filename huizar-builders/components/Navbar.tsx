@@ -8,7 +8,7 @@ import { site, services } from "@/content/site";
 export const sections = [
   { href: "#studio", over: "The", label: "Firm" },
   { href: "#expertise", over: "What we", label: "Build" },
-  { href: "#work", over: "Project", label: "Types" },
+  { href: "#work", over: "Who we", label: "Serve" },
   { href: "#process", over: "How we", label: "Work" },
   { href: "#faq", over: "Common", label: "Questions" },
   { href: "#inquire", over: "Start a", label: "Conversation" },
@@ -173,6 +173,11 @@ export default function Navbar() {
                   </Link>
                 </li>
               ))}
+              <li data-menu-fade>
+                <Link href="/services" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} className="kicker-sm text-azure-light transition-colors hover:text-white">
+                  All services →
+                </Link>
+              </li>
             </ul>
             <p data-menu-fade className="kicker-sm pt-6 text-white/60">{site.serviceArea}</p>
             {site.phone && <p data-menu-fade className="font-serif text-3xl">{site.phone}</p>}

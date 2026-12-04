@@ -130,7 +130,7 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
 
               <label className="block sm:col-span-2">
                 <span className="field-label">About the project</span>
-                <textarea name="message" rows={4} className="field resize-none" placeholder="Site, programme, design team, anything we should know" />
+                <textarea name="message" rows={4} className="field resize-none" placeholder="Building or floors, program, design team, anything we should know" />
               </label>
 
               <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">

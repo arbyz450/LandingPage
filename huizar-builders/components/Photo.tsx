@@ -5,6 +5,12 @@ const available: string[] = availableJson;
 
 const present = new Set(available);
 
+/**
+ * A photograph is shown only when the file exists AND it has a written
+ * description, so no image ever goes live without honest alt text.
+ */
+export const hasPhoto = (src: string, alt: string) => present.has(src) && alt.trim().length > 0;
+
 type Props = {
   src: string;
   alt: string;
@@ -22,13 +28,13 @@ const GRID =
 
 /**
  * A photograph served through next/image (resized, AVIF/WebP, lazy-loaded).
- * Until the file exists in public/images, an architectural drawing shows
- * instead, and no request is made for the missing file.
+ * Until the file exists in public/images (and has alt text), an architectural
+ * drawing shows instead, and no request is made for the missing file.
  */
 export default function Photo({ src, alt, drawing = "elevation", sizes = "100vw", priority, className = "" }: Props) {
   // Keep a caller's absolute positioning; otherwise position for next/image's fill.
   const position = /\babsolute\b/.test(className) ? "" : "relative";
-  if (present.has(src)) {
+  if (hasPhoto(src, alt)) {
     return (
       <div className={`${position} overflow-hidden bg-navy-900 ${className}`}>
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />

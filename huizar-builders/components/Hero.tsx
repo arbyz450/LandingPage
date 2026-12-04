@@ -3,13 +3,11 @@ import { useRef } from "react";
 import { gsap, useGSAP, MOTION, DESKTOP } from "@/lib/gsap";
 import { elevationSvg } from "./blueprintMarkup";
 import Split from "./motion/Split";
-import Photo from "./Photo";
-import availableJson from "@/content/images.generated.json";
-import { site, hero, intro } from "@/content/site";
+import Photo, { hasPhoto } from "./Photo";
+import { hero, intro } from "@/content/site";
 import { scrollToId } from "./Navbar";
 
-const available: string[] = availableJson;
-const hasPhoto = available.includes("/images/hero.jpg");
+const showPhoto = hasPhoto(hero.image, hero.imageAlt);
 
 /** A line-drawn office building that draws itself as the intro band scrolls into view. */
 function OfficeLines() {
@@ -83,16 +81,16 @@ export default function Hero() {
             data-hero-drawing
             dangerouslySetInnerHTML={{ __html: elevationSvg }}
           />
-          {/* Real photography replaces the drawing once /public/images/hero.jpg exists. */}
-          {hasPhoto && (
+          {/* Real photography replaces the drawing once hero.jpg and its alt text exist. */}
+          {showPhoto && (
             <div data-hero-photo className="absolute inset-0">
-              <Photo src="/images/hero.jpg" alt="A completed Huizar Builders office building at dusk" priority className="h-full w-full" />
+              <Photo src={hero.image} alt={hero.imageAlt} priority className="h-full w-full" />
             </div>
           )}
         </div>
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,33,71,0.92)_0%,rgba(12,33,71,0.55)_45%,rgba(12,33,71,0)_80%)]" />
 
-        <div className="container-site relative z-10 flex flex-1 flex-col justify-end pb-10 md:pb-14">
+        <div className="container-site relative z-10 flex flex-1 flex-col justify-end pb-10 pt-12 md:pb-14 md:pt-0">
           <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
             <div data-hero-title className="will-change-transform">
               <h1>
@@ -100,14 +98,14 @@ export default function Hero() {
                   {hero.kicker}
                 </span>
                 <span className="grand block text-display-2xl text-white">
-                  <Split text={hero.titleLine1} />
+                  <Split text={hero.titleLine1} />{" "}
                   <br />
                   <Split text={hero.titleLine2} offset={hero.titleLine1.split(" ").length} />
+                </span>{" "}
+                <span className="display mt-4 block text-display-md italic text-azure-light md:mt-6">
+                  <Split text={hero.italicLine} offset={3} />
                 </span>
               </h1>
-              <p className="display mt-4 text-display-md italic text-azure-light md:mt-6">
-                <Split text={hero.italicLine} offset={3} />
-              </p>
             </div>
             <div data-hero-aside className="max-w-sm lg:mb-3">
               <div data-hero-fade style={{ ["--i" as string]: 3 }}>
@@ -125,7 +123,7 @@ export default function Hero() {
 
           <div data-hero-fade style={{ ["--i" as string]: 4 }} className="mt-10 flex items-center justify-between border-t border-white/20 pt-5 md:mt-14">
             <p className="kicker-sm text-white/70">
-              {hero.strip}<span className="hidden sm:inline"><span className="mx-3 text-white/30">|</span>{site.serviceArea}</span>
+              {hero.strip}
             </p>
             <p className="kicker-sm flex items-center gap-3 text-white/60">
               Scroll

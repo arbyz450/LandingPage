@@ -1,9 +1,9 @@
 "use client";
 import { useRef } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
-import { pledges } from "@/content/site";
+import { pledges, pledgesIntro } from "@/content/site";
 
-/** "By the numbers": how the firm works, stated as commitments rather than claims. */
+/** Four commitments: how the firm works, set in words so none reads as a statistic. */
 export default function Numbers() {
   const root = useRef<HTMLElement>(null);
 
@@ -38,14 +38,14 @@ export default function Numbers() {
   return (
     <section ref={root} aria-labelledby="numbers-title" className="border-y border-rule bg-mist py-20 md:py-28">
       <div className="container-site text-center">
-        <p className="kicker text-navy-900">How we work</p>
-        <h2 id="numbers-title" className="display mt-2 text-display-md text-navy-900">By the Numbers</h2>
+        <p className="kicker text-navy-900">{pledgesIntro.kicker}</p>
+        <h2 id="numbers-title" className="display mt-2 text-display-md text-navy-900">{pledgesIntro.title}</h2>
         <ul className="mt-14 grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {pledges.map((p, i) => (
             <li key={p.label} className="relative px-6 lg:px-10">
               {i > 0 && <span data-num-rule aria-hidden="true" className="absolute left-0 top-0 hidden h-full w-px origin-top bg-navy-900/15 lg:block" />}
               <div data-num-item>
-                <p data-count className="display text-[clamp(3rem,4.6vw,4.5rem)] leading-none text-navy-900">{p.value}</p>
+                <p data-count className="display text-[clamp(2.6rem,3.6vw,3.6rem)] italic leading-none text-cobalt">{p.value}</p>
                 <p className="kicker-sm mt-5 text-navy-900">{p.label}</p>
                 <p className="mx-auto mt-3 max-w-[16rem] text-[0.95rem] leading-relaxed text-ink/70">{p.body}</p>
               </div>

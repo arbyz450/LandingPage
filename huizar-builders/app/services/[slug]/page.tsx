@@ -10,8 +10,9 @@ import Inquiry from "@/components/Inquiry";
 import Photo from "@/components/Photo";
 import JsonLd from "@/components/JsonLd";
 import RevealScope from "@/components/motion/RevealScope";
-import { services, site } from "@/content/site";
-import { serviceJsonLd } from "@/lib/seo";
+import { services } from "@/content/site";
+import { serviceJsonLd, pageMetadata } from "@/lib/seo";
+import { hasPhoto } from "@/components/Photo";
 
 type Props = { params: { slug: string } };
 
@@ -24,14 +25,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Props): Metadata {
   const s = services.find((x) => x.slug === params.slug);
   if (!s) return {};
-  const path = `/services/${s.slug}`;
-  return {
-    title: { absolute: s.metaTitle },
-    description: s.metaDescription,
-    alternates: { canonical: path },
-    openGraph: { title: s.metaTitle, description: s.metaDescription, url: path, type: "website", siteName: site.name },
-    twitter: { card: "summary_large_image", title: s.metaTitle, description: s.metaDescription },
-  };
+  return pageMetadata({ title: s.metaTitle, description: s.metaDescription, path: `/services/${s.slug}` });
 }
 
 export default function ServicePage({ params }: Props) {
@@ -46,13 +40,13 @@ export default function ServicePage({ params }: Props) {
       <Navbar />
       <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.5)]">
         <main>
-          <ServiceHero service={s} />
+          <ServiceHero kicker={s.kicker} title={s.h1} crumbs={[{ name: "Services", href: "/services" }, { name: s.name }]} />
 
           {/* Intro band, continuing the hero's blue */}
           <RevealScope as="section" aria-labelledby="svc-intro" className="field-blue border-t border-white/10 text-white">
             <div className="bg-cobalt/40">
               <div className="container-site grid gap-10 py-20 md:py-24 lg:grid-cols-12 lg:gap-0">
-                <h2 id="svc-intro" data-fade className="display text-display-md lg:col-span-4">{s.h1}</h2>
+                <h2 id="svc-intro" data-fade className="display text-display-md lg:col-span-4">{s.name}</h2>
                 <div aria-hidden="true" className="hidden lg:col-span-1 lg:flex lg:justify-center"><span className="block h-full w-px bg-white/45" /></div>
                 <div className="space-y-6 text-[1.05rem] leading-[1.75] text-white/85 lg:col-span-7">
                   <p data-fade>{s.summary}</p>
@@ -88,7 +82,7 @@ export default function ServicePage({ params }: Props) {
                 </div>
                 <figcaption className="fig mt-4 flex justify-between gap-6 pr-6 lg:pr-12">
                   <span>Fig. 01</span>
-                  <span>{s.caption}</span>
+                  <span>{hasPhoto(s.image, s.imageAlt) ? s.photoCaption : `Illustrative drawing · ${s.caption}`}</span>
                 </figcaption>
               </figure>
             </div>

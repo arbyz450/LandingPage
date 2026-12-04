@@ -5,6 +5,7 @@ module.exports = {
   experimental: {
     outputFileTracingIncludes: {
       "/opengraph-image": ["./assets/fonts/**"],
+      "/services/opengraph-image": ["./assets/fonts/**"],
       "/services/[slug]/opengraph-image": ["./assets/fonts/**"],
     },
   },

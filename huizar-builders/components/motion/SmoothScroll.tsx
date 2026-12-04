@@ -8,6 +8,9 @@ export default function SmoothScroll() {
   // Recalculate scroll positions once fonts and images have settled, and again
   // only if the page height actually changes. Debounced into a single pass.
   useEffect(() => {
+    // Phones resize the viewport as the address bar shows and hides; that
+    // alone should not trigger a full recalculation.
+    ScrollTrigger.config({ ignoreMobileResize: true });
     let timer: ReturnType<typeof setTimeout>;
     let lastHeight = document.body.scrollHeight;
     const schedule = (force = false) => {

@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter_Tight } from "next/font/google";
+import { Libre_Bodoni, Archivo } from "next/font/google";
 import { site } from "@/content/site";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import "./globals.css";
 
-const serif = Instrument_Serif({
+// A book-weight Bodoni for headlines, set against a sturdy grotesque:
+// the classic pairing of engineering firms and architectural monographs.
+const serif = Libre_Bodoni({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
@@ -12,9 +14,9 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 
-const sans = Inter_Tight({
+const sans = Archivo({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  axes: ["wdth"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: { title: site.seo.title, description: site.seo.description, type: "website", images: ["/images/hero.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#040b18" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

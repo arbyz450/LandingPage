@@ -3,35 +3,42 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; --hdr: 76px; }
   body {
-    @apply bg-navy-950 text-white font-sans antialiased;
-    font-feature-settings: "kern", "liga", "ss01";
+    @apply bg-white text-ink font-sans antialiased;
+    font-feature-settings: "kern", "liga";
     text-rendering: optimizeLegibility;
   }
-  ::selection { @apply bg-azure text-white; }
-  :focus-visible { outline: 1px solid #9cbcff; outline-offset: 4px; }
+  ::selection { @apply bg-cobalt text-white; }
+  :focus-visible { outline: 2px solid #5b8cff; outline-offset: 3px; }
 }
 
 @layer components {
-  .eyebrow { @apply font-sans text-[0.68rem] uppercase tracking-luxe font-medium; }
+  /* Bold grotesque label: the voice of the drawing set. */
+  .kicker { @apply font-sans text-[0.8rem] font-bold uppercase leading-tight tracking-[0.03em]; font-stretch: 108%; }
+  .kicker-sm { @apply font-sans text-[0.66rem] font-semibold uppercase tracking-[0.14em]; font-stretch: 105%; }
+  /* Heavy expanded grotesque, used only for the hero title. */
+  .grand { @apply font-sans font-extrabold uppercase; font-stretch: 116%; }
   .display { @apply font-serif font-normal; }
   .container-site { @apply mx-auto w-full max-w-site px-6 md:px-12; }
   /* One vertical rhythm for every section. */
-  .section-y { @apply py-28 md:py-40 lg:py-48; }
-  .lede { @apply max-w-xl text-lg leading-relaxed; }
+  .section-y { @apply py-24 md:py-36 lg:py-44; }
+  .body-copy { @apply text-[1.02rem] leading-[1.75] text-ink/80; }
+  .fig { @apply font-sans text-[0.68rem] uppercase tracking-[0.16em] text-ink/55; }
   .btn {
-    @apply relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-4
-      text-[0.7rem] uppercase tracking-[0.22em] font-medium transition-colors duration-500;
+    @apply relative inline-flex items-center justify-center gap-3 px-7 py-4 text-[0.74rem] font-bold uppercase
+      tracking-[0.08em] transition-colors duration-300;
+    font-stretch: 108%;
   }
+  .btn-cobalt { @apply btn bg-cobalt text-white shadow-[0_6px_18px_-6px_rgba(11,79,150,0.6)] hover:bg-navy-800; }
   .btn-light { @apply btn bg-white text-navy-900 hover:bg-ice; }
-  .btn-navy { @apply btn bg-navy-900 text-white hover:bg-navy-700; }
-  .btn-ghost { @apply btn border border-white/30 text-white hover:border-white hover:bg-white hover:text-navy-900; }
+  .btn-line { @apply btn border border-white/40 text-white hover:border-white hover:bg-white hover:text-navy-900; }
+  .arrow-link { @apply inline-flex items-center gap-2 font-serif text-[1.05rem] text-navy-900 transition-colors hover:text-cobalt; }
   .field {
     @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 py-3 text-lg text-navy-900
-      placeholder:text-navy-900/30 focus:border-azure-dark focus:outline-none focus:ring-0 transition-colors;
+      placeholder:text-navy-900/30 focus:border-cobalt focus:outline-none focus:ring-0 transition-colors;
   }
-  .field-label { @apply eyebrow block text-navy-900/50; }
+  .field-label { @apply kicker-sm block text-ink/55; }
 }
 
 /* Lenis smooth scroll */
@@ -40,8 +47,15 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* Photograph with an architectural-drawing fallback underneath. */
-.photo { background-size: cover; background-position: center; background-repeat: no-repeat; }
+/* The header slides away on scroll down; the jump bar follows it up. */
+html.hdr-hidden { --hdr: 0px; }
+
+/* Deep navy-to-cobalt field with faint vertical striations, like a blueprint wash. */
+.field-blue {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 9px),
+    linear-gradient(100deg, #0c2147 0%, #0b3a78 48%, #0b4f96 100%);
+}
 
 /* Blueprint grid used behind drawings */
 .blueprint-grid {
@@ -53,27 +67,35 @@ html.lenis, html.lenis body { height: auto; }
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
+/* Accordion: animates to the content's natural height. */
+.acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+.acc[data-open="true"] { grid-template-rows: 1fr; }
+.acc > div { overflow: hidden; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* Hero opening sequence: pure CSS, so it plays from the first paint. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-intro [data-word] {
     animation: hero-rise 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
-    animation-delay: calc(0.1s + var(--i, 0) * 0.07s);
+    animation-delay: calc(0.1s + var(--i, 0) * 0.08s);
   }
   .hero-intro [data-hero-fade] {
     animation: hero-fade 1.2s cubic-bezier(0.19, 1, 0.22, 1) both;
-    animation-delay: calc(0.45s + var(--i, 0) * 0.08s);
+    animation-delay: calc(0.5s + var(--i, 0) * 0.08s);
   }
   .hero-intro .d {
     stroke-dasharray: 1;
-    animation: hero-draw 1.6s ease-in-out both;
+    animation: hero-draw 1.8s ease-in-out both;
     animation-delay: var(--dd, 0s);
   }
-  .hero-intro .t { animation: hero-fade-in 1s ease-out 0.9s both; }
-  .hero-intro [data-hero-photo] { animation: hero-zoom 2.2s cubic-bezier(0.19, 1, 0.22, 1) both; }
+  .hero-intro .t { animation: hero-fade-in 1s ease-out 1s both; }
+  .hero-intro [data-hero-photo] { animation: hero-zoom 2.4s cubic-bezier(0.19, 1, 0.22, 1) both; }
 }
-@keyframes hero-zoom { from { transform: scale(1.2); } to { transform: scale(1.06); } }
-@keyframes hero-rise { from { transform: translateY(115%); } }
-@keyframes hero-fade { from { opacity: 0; transform: translateY(24px); } }
+@keyframes hero-zoom { from { transform: scale(1.18); } to { transform: scale(1.04); } }
+@keyframes hero-rise { from { transform: translateY(110%); } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(20px); } }
 @keyframes hero-fade-in { from { opacity: 0; } }
 @keyframes hero-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
@@ -82,5 +104,4 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 select.field option { color: #071630; }
-
 @keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }

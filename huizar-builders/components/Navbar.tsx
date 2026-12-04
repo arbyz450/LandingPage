@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { site } from "@/content/site";
+import { site, services } from "@/content/site";
 
 export const sections = [
-  { href: "#studio", over: "The", label: "Studio" },
+  { href: "#studio", over: "The", label: "Firm" },
   { href: "#expertise", over: "What we", label: "Build" },
-  { href: "#residences", over: "Selected", label: "Residences" },
+  { href: "#work", over: "Project", label: "Types" },
   { href: "#process", over: "How we", label: "Work" },
   { href: "#faq", over: "Common", label: "Questions" },
-  { href: "#inquire", over: "Begin", label: "Consultation" },
+  { href: "#inquire", over: "Start a", label: "Conversation" },
 ];
 
 type LenisLike = { stop: () => void; start: () => void; scrollTo: (t: string | number, o?: object) => void };
@@ -32,7 +34,7 @@ function Wordmark() {
       <svg aria-hidden="true" viewBox="0 0 120 14" className="mx-auto mb-1 h-[9px] w-[92px] text-cobalt">
         <path d="M2 13 L60 2 L118 13" fill="none" stroke="currentColor" strokeWidth="1.4" />
       </svg>
-      <span className="block font-serif text-[1.55rem] tracking-[0.2em] md:text-[1.7rem]">HUIZAR</span>
+      <span className="block font-serif text-[1.55rem] tracking-[0.2em] md:text-[1.7rem]">HUIZAR</span>{" "}
       <span className="kicker-sm mt-1 block text-[0.5rem] tracking-[0.55em] text-cobalt">Builders</span>
     </span>
   );
@@ -77,10 +79,16 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const anchor = (href: string) => (isHome ? href : `/${href === "#top" ? "" : href}`);
+
+  // On the home page, glide to the section; elsewhere, let the link navigate.
   const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
     const wasOpen = open;
     setOpen(false);
+    if (!isHome) return;
+    e.preventDefault();
     setTimeout(() => scrollToId(href), wasOpen ? 550 : 0);
   };
 
@@ -89,14 +97,14 @@ export default function Navbar() {
       <header ref={header} className="fixed inset-x-0 top-0 z-[65] border-b border-rule bg-white/95 backdrop-blur-md">
         <div className="container-site grid h-[76px] grid-cols-[1fr_auto_1fr] items-center">
           <div className="flex items-center gap-8">
-            <a href="#inquire" onClick={go("#inquire")} className="group hidden items-center gap-3 text-[0.95rem] text-navy-900 md:flex">
-              <span className="font-serif">Private Consultation</span>
+            <a href={anchor("#inquire")} onClick={go("#inquire")} className="group hidden items-center gap-3 text-[0.95rem] text-navy-900 md:flex">
+              <span className="font-serif">{site.cta}</span>
               <span aria-hidden="true" className="text-cobalt transition-transform duration-500 ease-expo group-hover:translate-x-1">→</span>
             </a>
-            <span className="kicker-sm hidden text-ink/50 xl:block">{site.serviceArea}</span>
+            <span className="kicker-sm hidden text-ink/75 xl:block">{site.serviceArea}</span>
           </div>
 
-          <a href="#top" onClick={go("#top")} aria-label={`${site.name}, back to top`}>
+          <a href={anchor("#top")} onClick={go("#top")} aria-label={`${site.name}, back to top`}>
             <Wordmark />
           </a>
 
@@ -135,7 +143,7 @@ export default function Navbar() {
               {sections.map((l, i) => (
                 <li key={l.href} className="overflow-hidden">
                   <a
-                    href={l.href}
+                    href={anchor(l.href)}
                     onClick={go(l.href)}
                     tabIndex={open ? 0 : -1}
                     data-menu-link
@@ -150,15 +158,27 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
-          <div className="max-w-xs space-y-5 lg:text-right">
-            <p data-menu-fade className="kicker text-azure-light">{site.serviceArea}</p>
+          <div className="max-w-sm space-y-5 lg:text-right">
+            <p data-menu-fade className="kicker text-azure-light">What we build</p>
+            <ul className="space-y-2">
+              {services.map((sv) => (
+                <li key={sv.slug} data-menu-fade>
+                  <Link
+                    href={`/services/${sv.slug}`}
+                    onClick={() => setOpen(false)}
+                    tabIndex={open ? 0 : -1}
+                    className="font-serif text-xl text-white/85 transition-colors hover:text-white"
+                  >
+                    {sv.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p data-menu-fade className="kicker-sm pt-6 text-white/60">{site.serviceArea}</p>
             {site.phone && <p data-menu-fade className="font-serif text-3xl">{site.phone}</p>}
             {site.email && <p data-menu-fade className="text-white/75">{site.email}</p>}
-            <p data-menu-fade className="text-sm leading-relaxed text-white/60">
-              Custom estates, hillside homes and whole-home renovations, built by appointment.
-            </p>
-            <a data-menu-fade href="#inquire" onClick={go("#inquire")} tabIndex={open ? 0 : -1} className="btn-light">
-              Arrange a Consultation <span aria-hidden="true">→</span>
+            <a data-menu-fade href={anchor("#inquire")} onClick={go("#inquire")} tabIndex={open ? 0 : -1} className="btn-light">
+              {site.cta} <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>

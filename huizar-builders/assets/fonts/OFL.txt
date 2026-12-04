@@ -1,0 +1,5 @@
+Libre Bodoni and Archivo are licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+Libre Bodoni: Copyright 2014 The Libre Bodoni Project Authors (https://github.com/impallari/Libre-Bodoni)
+Archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+These files are used only to render the site's social-sharing images.

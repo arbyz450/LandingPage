@@ -1,26 +1,30 @@
 "use client";
 import { useRef, useState } from "react";
-import { inquiryOptions, site } from "@/content/site";
+import { inquiry, site } from "@/content/site";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Split from "./motion/Split";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-function Select({ name, label, options, required }: { name: string; label: string; options: string[]; required?: boolean }) {
+function Select({ name, label, options, required, defaultValue = "" }: { name: string; label: string; options: string[]; required?: boolean; defaultValue?: string }) {
   return (
     <label className="block">
       <span className="field-label">{label}</span>
-      <select name={name} required={required} defaultValue="" className="field appearance-none cursor-pointer">
-        <option value="" disabled>Select</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
+      <span className="relative block">
+        <select name={name} required={required} defaultValue={defaultValue} className="field cursor-pointer appearance-none pr-8">
+          <option value="" disabled>Select</option>
+          {options.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+        <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-cobalt">↓</span>
+      </span>
     </label>
   );
 }
 
-export default function Inquiry() {
+/** Qualified project inquiry: who, what, how large, how soon. */
+export default function Inquiry({ defaultType = "" }: { defaultType?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const root = useRef<HTMLElement>(null);
 
@@ -28,11 +32,11 @@ export default function Inquiry() {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       gsap.from("[data-inq-title] [data-word]", {
-        yPercent: 115, stagger: 0.07, duration: 1.5,
+        yPercent: 110, stagger: 0.06, duration: 1.4,
         scrollTrigger: { trigger: root.current, start: "top 65%" },
       });
       gsap.from("[data-inq-fade], form > *", {
-        y: 30, autoAlpha: 0, stagger: 0.05, duration: 1.2,
+        y: 26, autoAlpha: 0, stagger: 0.04, duration: 1.1,
         scrollTrigger: { trigger: root.current, start: "top 55%" },
       });
     });
@@ -54,40 +58,31 @@ export default function Inquiry() {
     }
   }
 
+  const tel = site.phone.replace(/[^\d+]/g, "");
+
   return (
-    <section ref={root} id="inquire" className="section-y relative bg-white text-navy-900">
-      <div className="container-site grid gap-20 lg:grid-cols-12">
+    <section ref={root} id="inquire" aria-labelledby="inquire-title" className="section-y relative border-t border-rule bg-white text-navy-900">
+      <div className="container-site grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p data-inq-fade className="eyebrow mb-8 flex items-center gap-4 text-azure-dark">
-            <span className="h-px w-10 bg-azure-dark" /> Inquire
-          </p>
-          <h2 data-inq-title className="display text-display-xl">
-            <Split text="Let’s" /> <em className="italic"><Split text="begin." /></em>
+          <p data-inq-fade className="kicker text-cobalt">{inquiry.kicker}</p>
+          <h2 id="inquire-title" data-inq-title className="display mt-5 text-display-xl">
+            <Split text={inquiry.title} />
           </h2>
-          <p data-inq-fade className="mt-8 max-w-md text-lg leading-relaxed text-navy-900/65">
-            Tell us a little about your property and what you hope to build. A principal will
-            personally reply within one business day to arrange a private consultation.
-          </p>
-          <p data-inq-fade className="mt-6 max-w-md text-sm leading-relaxed text-navy-900/45">
-            Every inquiry is held in confidence.
-          </p>
+          <p data-inq-fade className="body-copy mt-8 max-w-md">{inquiry.body}</p>
+          <p data-inq-fade className="mt-5 max-w-md text-sm leading-relaxed text-ink/75">{inquiry.note}</p>
 
           {(site.phone || site.email) && (
-            <dl className="mt-14 space-y-6 border-t border-navy-900/10 pt-10">
+            <dl className="mt-12 space-y-6 border-t border-rule pt-8">
               {site.phone && (
                 <div>
-                  <dt className="eyebrow text-navy-900/45">Telephone</dt>
-                  <dd className="mt-2 font-serif text-2xl">
-                    <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`} className="hover:text-azure-dark">{site.phone}</a>
-                  </dd>
+                  <dt className="kicker-sm text-ink/75">Telephone</dt>
+                  <dd className="mt-2 font-serif text-2xl"><a href={`tel:${tel}`} className="hover:text-cobalt">{site.phone}</a></dd>
                 </div>
               )}
               {site.email && (
                 <div>
-                  <dt className="eyebrow text-navy-900/45">Email</dt>
-                  <dd className="mt-2 font-serif text-2xl">
-                    <a href={`mailto:${site.email}`} className="hover:text-azure-dark">{site.email}</a>
-                  </dd>
+                  <dt className="kicker-sm text-ink/75">Email</dt>
+                  <dd className="mt-2 font-serif text-2xl"><a href={`mailto:${site.email}`} className="hover:text-cobalt">{site.email}</a></dd>
                 </div>
               )}
             </dl>
@@ -96,22 +91,23 @@ export default function Inquiry() {
 
         <div className="lg:col-span-6 lg:col-start-7">
           {status === "sent" ? (
-            <div className="rounded-[20px] bg-navy-900 p-10 text-white md:p-14" role="status">
-              <p className="eyebrow text-azure-light">Received</p>
+            <div className="field-blue p-10 text-white md:p-14" role="status">
+              <p className="kicker text-azure-light">Received</p>
               <p className="display mt-6 text-display-md">Thank you.</p>
-              <p className="mt-6 font-light leading-relaxed text-white/70">
-                Your inquiry has reached us. A member of the Huizar team will be in touch personally
-                within one business day.
-              </p>
+              <p className="mt-6 leading-relaxed text-white/80">{inquiry.thanks}</p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+            <form onSubmit={submit} className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
               {/* Honeypot: hidden from people, filled in by bots. */}
-              <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+              <input type="text" name="nickname" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               <label className="block">
                 <span className="field-label">Full name *</span>
                 <input name="name" required autoComplete="name" className="field" />
+              </label>
+              <label className="block">
+                <span className="field-label">Company *</span>
+                <input name="company" required autoComplete="organization" className="field" />
               </label>
               <label className="block">
                 <span className="field-label">Email *</span>
@@ -121,28 +117,25 @@ export default function Inquiry() {
                 <span className="field-label">Telephone</span>
                 <input name="phone" type="tel" autoComplete="tel" className="field" />
               </label>
+
+              <Select name="role" label="Your role *" options={inquiry.roles} required />
               <label className="block">
                 <span className="field-label">Project location *</span>
-                <input name="location" required placeholder="City or neighbourhood" className="field" />
+                <input name="location" required placeholder="City or address" className="field" />
               </label>
-
-              <Select name="projectType" label="Project type *" options={inquiryOptions.projectTypes} required />
-              <Select name="siteStatus" label="Property status" options={inquiryOptions.siteStatus} />
-              <Select name="budget" label="Anticipated investment" options={inquiryOptions.budgets} />
-              <Select name="timeline" label="Timeline" options={inquiryOptions.timelines} />
+              <Select name="projectType" label="Project type *" options={inquiry.projectTypes} required defaultValue={defaultType} />
+              <Select name="size" label="Approximate size" options={inquiry.sizes} />
+              <Select name="budget" label="Construction budget" options={inquiry.budgets} />
+              <Select name="timeline" label="Target start" options={inquiry.timelines} />
 
               <label className="block sm:col-span-2">
-                <span className="field-label">Architect or designer (if engaged)</span>
-                <input name="architect" className="field" />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="field-label">Tell us about your project</span>
-                <textarea name="message" rows={4} className="field resize-none" />
+                <span className="field-label">About the project</span>
+                <textarea name="message" rows={4} className="field resize-none" placeholder="Site, programme, design team, anything we should know" />
               </label>
 
-              <div className="sm:col-span-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <button type="submit" disabled={status === "sending"} className="btn-navy !px-10 !py-5 disabled:opacity-60">
-                  {status === "sending" ? "Sending…" : "Arrange a Private Consultation"}
+              <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                <button type="submit" disabled={status === "sending"} className="btn-cobalt !px-9 !py-5 disabled:opacity-60">
+                  {status === "sending" ? "Sending…" : inquiry.cta}
                   <span aria-hidden="true">→</span>
                 </button>
                 {status === "error" && (

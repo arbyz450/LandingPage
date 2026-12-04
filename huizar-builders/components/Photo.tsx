@@ -9,7 +9,7 @@ type Props = {
   src: string;
   alt: string;
   /** Which architectural drawing shows until the real photograph exists. */
-  drawing?: "elevation" | "plan";
+  drawing?: "elevation" | "plan" | "section";
   /** Rendered width hint, so the browser downloads the right size. */
   sizes?: string;
   /** Load immediately (use only for the first image on screen). */

@@ -1,12 +1,15 @@
 "use client";
 import { useRef } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
-import { process } from "@/content/site";
+import { process, processIntro } from "@/content/site";
 import Split from "./motion/Split";
 
-const SHADES = ["bg-navy-900", "bg-navy-800", "bg-navy-700", "bg-navy-600", "bg-azure-dark"];
+// Where each stage sits on an illustrative twelve-unit timeline. Stages
+// overlap, as they do on a real job; no durations are implied.
+const SPANS: [number, number][] = [[0, 2.5], [1.5, 5], [3.5, 7], [6, 11], [10.2, 12]];
+const TICKS = Array.from({ length: 13 }, (_, i) => i);
 
-/** Cards stick and stack; each one recedes as the next slides over it. */
+/** The delivery sequence drawn as a schedule: bars extend as the chart scrolls by. */
 export default function Process() {
   const root = useRef<HTMLElement>(null);
 
@@ -14,64 +17,88 @@ export default function Process() {
     const mm = gsap.matchMedia(root.current!);
     mm.add(MOTION, () => {
       gsap.from("[data-proc-title] [data-word]", {
-        yPercent: 115, stagger: 0.06, duration: 1.4,
+        yPercent: 110, stagger: 0.05, duration: 1.4,
         scrollTrigger: { trigger: "[data-proc-title]", start: "top 80%" },
       });
-      const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
-        gsap.to(card.querySelector("[data-card-inner]"), {
-          scale: 0.92, filter: "brightness(0.8)", ease: "none",
-          scrollTrigger: { trigger: cards[i + 1], start: "top 75%", end: "top 15%", scrub: true },
+      gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row) => {
+        gsap.fromTo(row.querySelector("[data-bar]"), { scaleX: 0 }, {
+          scaleX: 1, ease: "none",
+          scrollTrigger: { trigger: row, start: "top 85%", end: "top 45%", scrub: 0.6 },
+        });
+        gsap.from(row.querySelectorAll("[data-row-fade]"), {
+          y: 20, autoAlpha: 0, duration: 1.1, stagger: 0.06,
+          scrollTrigger: { trigger: row, start: "top 85%" },
         });
       });
-      gsap.utils.toArray<HTMLElement>("[data-card-num]").forEach((n) => {
-        gsap.from(n, { yPercent: 40, autoAlpha: 0, duration: 1.6, scrollTrigger: { trigger: n, start: "top 85%" } });
+      // A "today" line sweeps across the schedule over the length of the chart.
+      gsap.fromTo("[data-now]", { left: "0%" }, {
+        left: "100%", ease: "none",
+        scrollTrigger: { trigger: "[data-chart]", start: "top 60%", end: "bottom 40%", scrub: 0.6 },
       });
     });
   }, root);
 
   return (
-    <section ref={root} id="process" className="section-y relative bg-mist text-navy-900">
+    <section ref={root} id="process" aria-labelledby="process-title" className="section-y bg-white">
       <div className="container-site">
-        <div className="grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <p className="eyebrow mb-8 flex items-center gap-4 text-azure-dark">
-              <span className="h-px w-10 bg-azure-dark" /> The Process
-            </p>
-            <h2 data-proc-title className="display text-display-xl">
-              <Split text="Clarity at" /> <em className="italic"><Split text="every stage." /></em>
+        <header className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="kicker text-cobalt">{processIntro.kicker}</p>
+            <h2 id="process-title" data-proc-title className="display mt-5 text-display-lg text-navy-900">
+              <Split text={processIntro.title} />
             </h2>
           </div>
-          <p className="lede text-navy-900/60 md:col-span-4 md:col-start-9">
-            Building an estate should be exciting, not exhausting. You will always know where the
-            project stands, what comes next, and what it costs.
-          </p>
+          <p className="body-copy self-end lg:col-span-5 lg:col-start-8">{processIntro.body}</p>
+        </header>
+
+        <div data-chart className="relative mt-16 md:mt-20">
+          {/* Column scale (desktop) */}
+          <div aria-hidden="true" className="hidden grid-cols-12 gap-x-10 border-b border-navy-900 pb-3 lg:grid">
+            <span className="kicker-sm col-span-4 text-ink/75">Stage</span>
+            <span className="kicker-sm col-span-8 flex justify-between text-ink/75">
+              <span>Start</span><span>Sequence (illustrative)</span><span>Handover</span>
+            </span>
+          </div>
+
+          <ol>
+            {process.map((p, i) => {
+              const [a, b] = SPANS[i] ?? [0, 12];
+              return (
+                <li key={p.step} data-row className="grid gap-x-10 gap-y-5 border-b border-rule py-8 lg:grid-cols-12 lg:py-10">
+                  <div className="lg:col-span-4">
+                    <p data-row-fade className="flex items-baseline gap-4">
+                      <span className="kicker-sm text-cobalt">{p.step}</span>
+                      <span className="display text-display-sm text-navy-900">{p.title}</span>
+                    </p>
+                    <p data-row-fade className="body-copy mt-3 text-[0.95rem]">{p.body}</p>
+                  </div>
+                  <div className="relative h-8 lg:col-span-8 lg:h-auto" aria-hidden="true">
+                    {/* faint vertical grid */}
+                    <div className="absolute inset-0 flex justify-between">
+                      {TICKS.map((t) => <span key={t} className="h-full w-px bg-navy-900/[0.07]" />)}
+                    </div>
+                    <div
+                      data-bar
+                      className="absolute top-1/2 h-3 origin-left -translate-y-1/2 bg-cobalt"
+                      style={{ left: `${(a / 12) * 100}%`, width: `${((b - a) / 12) * 100}%` }}
+                    >
+                      <span className="absolute -top-6 left-0 kicker-sm whitespace-nowrap text-[0.58rem] text-cobalt">{p.step}</span>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* The sweeping "today" line spans the chart columns on desktop. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[calc((100%_-_2.5rem_*_11)_/_12_*_8_+_2.5rem_*_7)] lg:block">
+            <div data-now className="absolute inset-y-0 w-px bg-azure-dark/60">
+              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-azure-dark" />
+            </div>
+          </div>
         </div>
 
-        <div className="mt-20 md:mt-28">
-          {process.map((p, i) => (
-            <div key={p.step} data-card className="sticky pb-6" style={{ top: `calc(12vh + ${i * 22}px)` }}>
-              <div
-                data-card-inner
-                className={`${SHADES[i % SHADES.length]} relative grid min-h-[62vh] origin-top overflow-hidden rounded-[20px] p-8 text-white will-change-transform md:grid-cols-12 md:p-14`}
-              >
-                <div className="pointer-events-none absolute inset-0 opacity-50 blueprint-grid" />
-                <span
-                  data-card-num
-                  className="display relative text-[clamp(8rem,17vw,16rem)] leading-[0.8] text-white/10 md:col-span-6"
-                >
-                  {p.step}
-                </span>
-                <div className="relative mt-auto md:col-span-5 md:col-start-8">
-                  <p className="eyebrow text-azure-light">Step {p.step} of {String(process.length).padStart(2, "0")}</p>
-                  <h3 className="display mt-5 text-display-md">{p.title}</h3>
-                  <p className="mt-6 max-w-md text-lg font-light leading-relaxed text-white/75">{p.body}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <p className="fig mt-6">Every project is scheduled individually. The chart shows the order and overlap of stages, not their length.</p>
       </div>
     </section>
   );

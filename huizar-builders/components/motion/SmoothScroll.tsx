@@ -26,8 +26,10 @@ export default function SmoothScroll() {
   }, []);
 
   useEffect(() => {
+    // Touch screens already scroll smoothly; Lenis is for wheel and trackpad.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    if (reduce || coarse) return;
 
     const lenis = new Lenis({
       duration: 1.05,

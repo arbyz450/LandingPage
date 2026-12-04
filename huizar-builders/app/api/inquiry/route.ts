@@ -3,15 +3,16 @@ import { Resend } from "resend";
 
 const FIELDS = [
   ["name", "Name"],
+  ["company", "Company"],
+  ["role", "Role"],
   ["email", "Email"],
   ["phone", "Phone"],
   ["location", "Project location"],
   ["projectType", "Project type"],
-  ["siteStatus", "Property status"],
-  ["budget", "Anticipated investment"],
-  ["timeline", "Timeline"],
-  ["architect", "Architect / designer"],
-  ["message", "Message"],
+  ["size", "Approximate size"],
+  ["budget", "Construction budget"],
+  ["timeline", "Target start"],
+  ["message", "About the project"],
 ] as const;
 
 function escapeHtml(value: string) {
@@ -31,8 +32,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  // Bots fill the hidden "company" field; pretend success and drop it.
-  if (typeof body.company === "string" && body.company.trim() !== "") {
+  // Bots fill the hidden "nickname" field; pretend success and drop it.
+  if (typeof body.nickname === "string" && body.nickname.trim() !== "") {
     return NextResponse.json({ success: true });
   }
 
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     data[key] = typeof v === "string" ? v.trim().slice(0, 4000) : "";
   }
 
-  if (!data.name || !data.location || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+  if (!data.name || !data.company || !data.location || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
       from: process.env.FROM_EMAIL || "Huizar Builders <onboarding@resend.dev>",
       to,
       reply_to: data.email,
-      subject: `New project inquiry: ${data.name} (${data.projectType || "project"}, ${data.location})`,
+      subject: `New project inquiry: ${data.company} (${data.projectType || "project"}, ${data.location})`,
       html: `<h2 style="font-family:Georgia,serif;font-weight:400">New project inquiry</h2><table style="font-family:Arial,sans-serif;font-size:14px">${rows}</table>`,
     });
     if (error) throw error;

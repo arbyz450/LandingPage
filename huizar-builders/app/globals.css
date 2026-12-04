@@ -24,7 +24,7 @@
   /* One vertical rhythm for every section. */
   .section-y { @apply py-24 md:py-36 lg:py-44; }
   .body-copy { @apply text-[1.02rem] leading-[1.75] text-ink/80; }
-  .fig { @apply font-sans text-[0.68rem] uppercase tracking-[0.16em] text-ink/55; }
+  .fig { @apply font-sans text-[0.68rem] uppercase tracking-[0.16em] text-ink/75; }
   .btn {
     @apply relative inline-flex items-center justify-center gap-3 px-7 py-4 text-[0.74rem] font-bold uppercase
       tracking-[0.08em] transition-colors duration-300;
@@ -38,7 +38,7 @@
     @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 py-3 text-lg text-navy-900
       placeholder:text-navy-900/30 focus:border-cobalt focus:outline-none focus:ring-0 transition-colors;
   }
-  .field-label { @apply kicker-sm block text-ink/55; }
+  .field-label { @apply kicker-sm block text-ink/75; }
 }
 
 /* Lenis smooth scroll */
@@ -85,13 +85,20 @@ html.hdr-hidden { --hdr: 0px; }
     animation: hero-fade 1.2s cubic-bezier(0.19, 1, 0.22, 1) both;
     animation-delay: calc(0.5s + var(--i, 0) * 0.08s);
   }
+  .hero-intro .t { animation: hero-fade-in 1s ease-out 1s both; }
+  .hero-intro [data-hero-photo] { animation: hero-zoom 2.4s cubic-bezier(0.19, 1, 0.22, 1) both; }
+}
+/* The drawing draws itself line by line on larger screens; on phones, where
+   hundreds of animated strokes cost real rendering time, it simply fades in. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
   .hero-intro .d {
     stroke-dasharray: 1;
     animation: hero-draw 1.8s ease-in-out both;
     animation-delay: var(--dd, 0s);
   }
-  .hero-intro .t { animation: hero-fade-in 1s ease-out 1s both; }
-  .hero-intro [data-hero-photo] { animation: hero-zoom 2.4s cubic-bezier(0.19, 1, 0.22, 1) both; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .hero-intro [data-hero-drawing] { animation: hero-fade-in 1.6s ease-out 0.2s both; }
 }
 @keyframes hero-zoom { from { transform: scale(1.18); } to { transform: scale(1.04); } }
 @keyframes hero-rise { from { transform: translateY(110%); } }
@@ -105,3 +112,8 @@ html.hdr-hidden { --hdr: 0px; }
 
 select.field option { color: #071630; }
 @keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
+
+/* Lets a figure run off the right edge of the page while its text stays on the grid. */
+@media (min-width: 1024px) {
+  .bleed-right { margin-right: calc(-1 * max(3rem, (100vw - 92rem) / 2 + 3rem)); }
+}

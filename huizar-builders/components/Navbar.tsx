@@ -27,15 +27,16 @@ export function scrollToId(href: string) {
   else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
 }
 
-function Wordmark() {
+function Wordmark({ light = false }: { light?: boolean }) {
+  const accent = `transition-colors duration-500 ${light ? "text-azure-light" : "text-cobalt"}`;
   return (
-    <span className="relative block text-center leading-none text-navy-900">
+    <span className={`relative block text-center leading-none transition-colors duration-500 ${light ? "text-white" : "text-navy-900"}`}>
       {/* A single roof pitch drawn over the name. */}
-      <svg aria-hidden="true" viewBox="0 0 120 14" className="mx-auto mb-1 h-[9px] w-[92px] text-cobalt">
+      <svg aria-hidden="true" viewBox="0 0 120 14" className={`mx-auto mb-1 h-[9px] w-[92px] ${accent}`}>
         <path d="M2 13 L60 2 L118 13" fill="none" stroke="currentColor" strokeWidth="1.4" />
       </svg>
       <span className="block font-serif text-[1.55rem] tracking-[0.2em] md:text-[1.7rem]">HUIZAR</span>{" "}
-      <span className="kicker-sm mt-1 block text-[0.5rem] tracking-[0.55em] text-cobalt">Builders</span>
+      <span className={`kicker-sm mt-1 block text-[0.5rem] tracking-[0.55em] ${accent}`}>Builders</span>
     </span>
   );
 }
@@ -94,10 +95,18 @@ export default function Navbar() {
 
   return (
     <>
-      <header ref={header} className="fixed inset-x-0 top-0 z-[65] border-b border-rule bg-white/95 backdrop-blur-md">
+      {/* While the menu is open the header sits above it, clear, so Close stays in reach. */}
+      <header
+        ref={header}
+        className={`fixed inset-x-0 top-0 border-b transition-[background-color,border-color] ${
+          open
+            ? "z-[67] border-transparent bg-transparent duration-300"
+            : "z-[65] border-rule bg-white/95 backdrop-blur-md duration-300 [transition-delay:350ms]"
+        }`}
+      >
         <div className="container-site grid h-[76px] grid-cols-[1fr_auto_1fr] items-center">
-          <div className="flex items-center gap-8">
-            <a href={anchor("#inquire")} onClick={go("#inquire")} className="group hidden items-center gap-3 text-[0.95rem] text-navy-900 md:flex">
+          <div className={`flex items-center gap-8 transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`} aria-hidden={open || undefined}>
+            <a href={anchor("#inquire")} onClick={go("#inquire")} tabIndex={open ? -1 : undefined} className="group hidden items-center gap-3 text-[0.95rem] text-navy-900 md:flex">
               <span className="font-serif">{site.cta}</span>
               <span aria-hidden="true" className="text-cobalt transition-transform duration-500 ease-expo group-hover:translate-x-1">→</span>
             </a>
@@ -105,7 +114,7 @@ export default function Navbar() {
           </div>
 
           <a href={anchor("#top")} onClick={go("#top")} aria-label={`${site.name}, back to top`}>
-            <Wordmark />
+            <Wordmark light={open} />
           </a>
 
           <div className="flex justify-end">
@@ -123,7 +132,7 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-[-1px] h-[2px]">
+        <div className={`absolute inset-x-0 bottom-[-1px] h-[2px] transition-opacity ${open ? "opacity-0" : ""}`}>
           <div data-progress className="h-full origin-left scale-x-0 bg-cobalt" />
         </div>
       </header>

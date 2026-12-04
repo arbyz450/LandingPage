@@ -35,9 +35,10 @@ export default function Work() {
       bar.current?.style.setProperty("transform", `scaleX(${Math.max(0.08, p)})`);
       const first = el.firstElementChild as HTMLElement | null;
       const step = first ? first.offsetWidth + 20 : 1;
-      const i = Math.min(cards.length - 1, Math.round(el.scrollLeft / step));
-      setIndex((prev) => (prev === i ? prev : i));
       const start = p <= 0.001, end = max <= 0 || p >= 0.999;
+      // At the far end the last card is in view, so the counter shows it.
+      const i = end && max > 0 ? cards.length - 1 : Math.min(cards.length - 1, Math.round(el.scrollLeft / step));
+      setIndex((prev) => (prev === i ? prev : i));
       setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -74,7 +75,7 @@ export default function Work() {
 
   return (
     <section ref={root} id="work" aria-labelledby="work-title" className="section-y overflow-hidden bg-navy-950 text-white">
-      <div className="container-site grid gap-12 lg:grid-cols-12">
+      <div className="container-site grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="flex flex-col lg:col-span-3">
           <p data-work-fade className="kicker text-azure-light">{usingProjects ? "Selected work" : audiencesIntro.kicker}</p>
           <h2 id="work-title" data-work-fade className="display mt-3 text-display-lg">
@@ -103,8 +104,8 @@ export default function Work() {
           </div>
         </div>
 
-        <div className="bleed-right lg:col-span-9">
-          <ul ref={track} className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-2 md:-mx-12 md:px-12 lg:mx-0 lg:pl-0 lg:pr-12">
+        <div className="bleed-right min-w-0 lg:col-span-9">
+          <ul ref={track} className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-pl-6 gap-5 md:scroll-pl-12 lg:scroll-pl-0 overflow-x-auto px-6 pb-2 md:-mx-12 md:px-12 lg:mx-0 lg:pl-0 lg:pr-12">
             {cards.map((c, i) => {
               const body = (
                 <>

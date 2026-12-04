@@ -255,7 +255,7 @@ export const services: Service[] = [
     caption: "Typical floor plate, executive suite and open office around the core",
     // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-interiors.jpg",
-    imageAlt: "Spiral staircase with white steel railings, seen from below",
+    imageAlt: "Contemporary foyer with a glass-balustraded staircase, white columns and a curved, softly lit ceiling",
     detailImage: "/images/service-interiors-detail.jpg",
     detailImageAlt: "Glass atrium roof on a steel frame, seen from below",
     updated: "2026-12-04",

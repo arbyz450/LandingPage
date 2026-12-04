@@ -213,12 +213,12 @@ export const credits: Credit[] = [
   {
     path: "/images/service-interiors.jpg",
     kind: "photo",
-    title: "Postsparkasse Otto Wagner Beamtenstiege 2",
-    author: "Thomas Ledl",
+    title: "Sapporo Concert Hall Kitara-20091013-RM-122400",
+    author: "Ermell",
     source: "Wikimedia Commons",
-    sourceUrl: "https://commons.wikimedia.org/wiki/File:Postsparkasse_Otto_Wagner_Beamtenstiege_2.JPG",
-    license: "CC BY-SA 3.0 at",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Sapporo_Concert_Hall_Kitara-20091013-RM-122400.jpg",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
     changes: "Resized to 3840 px and recompressed; cropped to fit on the page.",
   },
 ];

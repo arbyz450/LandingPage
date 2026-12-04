@@ -1,59 +1,104 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
 import Lines from "./motion/Lines";
 import { recognition, statement, testimonials } from "@/content/site";
 
 /**
- * The firm's position, set large and alone on the page. Testimonials and press
- * appear only once real ones are added in content/site.ts.
+ * A short chapter band between two media moments: the firm's position in one
+ * centred serif statement. Testimonials and recognition appear only once real
+ * ones are added in content/site.ts; nothing is invented.
  */
 export default function Statement() {
   const root = useRef<HTMLDivElement>(null);
 
   useDeferredGSAP(() => {
-    const mm = gsap.matchMedia(root.current!);
-    mm.add(MOTION, () => reveals(root.current!));
+    const el = root.current!;
+    const mm = gsap.matchMedia(el);
+    mm.add(MOTION, () => reveals(el));
   }, root);
 
   return (
     <div ref={root} data-header="light" className="bg-white">
-      <section aria-label="Our position" className="section-y">
+      <section aria-label="Our position" className="py-28 md:py-40">
         <div className="container-site text-center">
           <span data-rule="y" aria-hidden="true" className="mx-auto block h-12 w-px origin-top bg-navy-900/25" />
-          <blockquote data-lines className="title mx-auto mt-12 max-w-5xl text-display-lg text-navy-900">
-            <Lines lines={statement.lines} />
-          </blockquote>
-          <p data-fade data-delay="0.4" className="label mt-10 text-navy-900/60">({statement.attribution})</p>
+          <figure className="mt-12">
+            <blockquote data-lines className="title mx-auto max-w-[64rem] text-display-lg text-navy-900">
+              <Lines lines={statement.lines} />
+            </blockquote>
+            <span data-rule aria-hidden="true" className="hair" />
+            <figcaption data-fade data-delay="0.4" className="label text-ink-3">({statement.attribution})</figcaption>
+          </figure>
+          <a data-fade data-delay="0.4" href="#process" className="link-caps mt-6">
+            How we work <span aria-hidden="true">→</span>
+          </a>
         </div>
       </section>
 
-      {testimonials.length > 0 && (
-        <section aria-label="Client testimonials" className="section-y border-t border-navy-900/10">
-          <div className="container-site grid gap-16 md:grid-cols-2">
-            {testimonials.map((t, i) => (
-              <figure key={i} data-fade>
-                <blockquote className="font-serif text-display-sm text-navy-900">&ldquo;{t.quote}&rdquo;</blockquote>
-                <figcaption className="mt-8 flex flex-wrap gap-x-4">
-                  <span className="label text-navy-900">{t.author}</span>
-                  <span className="label text-navy-900/60">{t.context}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      {testimonials.length > 0 && <Testimonials />}
 
       {recognition.length > 0 && (
-        <section aria-label="Recognition" className="border-t border-navy-900/10 py-14">
-          <ul className="container-site flex flex-wrap items-center justify-center gap-x-14 gap-y-4 text-navy-900/70">
+        <section aria-label="Recognition" className="border-t border-rule py-14">
+          <ul className="container-site flex flex-wrap items-center justify-center gap-x-14 gap-y-4">
             {recognition.map((r) => (
-              <li key={r} className="tiny">{r}</li>
+              <li key={r} data-fade className="spec">{r}</li>
             ))}
           </ul>
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * Real client quotes, one at a time, chosen with (1)…(n). No autoplay
+ * (WCAG 2.2.2); the quotes share one grid cell and crossfade, so the band
+ * never changes height. Every quote stays in the server HTML.
+ */
+function Testimonials() {
+  const [active, setActive] = useState(0);
+  const many = testimonials.length > 1;
+
+  return (
+    <section aria-label="Client testimonials" className="border-t border-rule py-28">
+      <div data-fade className="container-site text-center">
+        <div className="grid" aria-live={many ? "polite" : undefined}>
+          {testimonials.map((t, i) => (
+            <figure
+              key={i}
+              className={`[grid-area:1/1] transition-[opacity,visibility] duration-500 ease-expo ${
+                i === active ? "visible opacity-100" : "invisible opacity-0"
+              }`}
+            >
+              <blockquote className="quote mx-auto max-w-[46rem] text-navy-900">&ldquo;{t.quote}&rdquo;</blockquote>
+              <figcaption className="mt-8 flex flex-col items-center gap-3">
+                <span className="caps text-navy-900">{t.author}</span>
+                {t.context && <span className="spec">{t.context}</span>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {many && (
+          <div role="group" aria-label="Testimonials" className="mt-10 flex justify-center gap-1">
+            {testimonials.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Testimonial ${i + 1}`}
+                aria-current={i === active ? "true" : undefined}
+                onClick={() => setActive(i)}
+                className={`label inline-flex h-11 w-11 items-center justify-center transition-colors duration-500 ease-expo hover:text-navy-900 ${
+                  i === active ? "text-navy-900" : "text-ink-3"
+                }`}
+              >
+                ({i + 1})
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

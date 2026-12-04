@@ -1,26 +1,74 @@
-[
-  "/images/audience-advisers.jpg",
-  "/images/audience-asset-managers.jpg",
-  "/images/audience-occupiers.jpg",
-  "/images/audience-owners.jpg",
-  "/images/faq.jpg",
-  "/images/hero.jpg",
-  "/images/process.jpg",
-  "/images/service-headquarters-detail.jpg",
-  "/images/service-headquarters.jpg",
-  "/images/service-interiors-detail.jpg",
-  "/images/service-office-buildings-detail.jpg",
-  "/images/service-office-buildings.jpg",
-  "/images/service-preconstruction.jpg",
-  "/images/service-repositioning.jpg",
-  "/images/services.jpg",
-  "/images/studio.jpg",
-  "/media/hero.mp4",
-  "/media/hero.portrait.mp4",
-  "/media/process.mp4",
-  "/media/service-headquarters.mp4",
-  "/media/service-office-buildings.mp4",
-  "/media/service-preconstruction.mp4",
-  "/media/service-repositioning.mp4",
-  "/media/studio.mp4"
-]
+{
+  "/images/audience-advisers.jpg": {
+    "w": 3840,
+    "h": 2880
+  },
+  "/images/audience-asset-managers.jpg": {
+    "w": 3840,
+    "h": 2560
+  },
+  "/images/audience-occupiers.jpg": {
+    "w": 3840,
+    "h": 2703
+  },
+  "/images/audience-owners.jpg": {
+    "w": 3840,
+    "h": 2968
+  },
+  "/images/faq.jpg": {
+    "w": 3840,
+    "h": 2560
+  },
+  "/images/hero.jpg": {
+    "w": 3840,
+    "h": 2160
+  },
+  "/images/process.jpg": {
+    "w": 3840,
+    "h": 2160
+  },
+  "/images/service-headquarters-detail.jpg": {
+    "w": 3840,
+    "h": 2560
+  },
+  "/images/service-headquarters.jpg": {
+    "w": 1080,
+    "h": 1920
+  },
+  "/images/service-interiors-detail.jpg": {
+    "w": 3840,
+    "h": 2880
+  },
+  "/images/service-office-buildings-detail.jpg": {
+    "w": 3840,
+    "h": 2880
+  },
+  "/images/service-office-buildings.jpg": {
+    "w": 3840,
+    "h": 2160
+  },
+  "/images/service-preconstruction.jpg": {
+    "w": 3840,
+    "h": 2160
+  },
+  "/images/service-repositioning.jpg": {
+    "w": 3840,
+    "h": 2160
+  },
+  "/images/services.jpg": {
+    "w": 3840,
+    "h": 2543
+  },
+  "/images/studio.jpg": {
+    "w": 1080,
+    "h": 1920
+  },
+  "/media/hero.mp4": {},
+  "/media/hero.portrait.mp4": {},
+  "/media/process.mp4": {},
+  "/media/service-headquarters.mp4": {},
+  "/media/service-office-buildings.mp4": {},
+  "/media/service-preconstruction.mp4": {},
+  "/media/service-repositioning.mp4": {},
+  "/media/studio.mp4": {}
+}

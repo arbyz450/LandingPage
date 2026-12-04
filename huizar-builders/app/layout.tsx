@@ -1,24 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Archivo } from "next/font/google";
+import { Bodoni_Moda, Manrope } from "next/font/google";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/seo";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import "./globals.css";
 
-// A hairline Bodoni whose optical-size axis sharpens the contrast at display
-// sizes, set in capitals for titles, against a quiet grotesque for reading.
-const serif = Bodoni_Moda({
+// Two families. A hairline Bodoni (variable, with an optical-size axis that
+// sharpens the contrast at display sizes) for titles, labels and single italic
+// lines, set at weight 400 only; and Manrope for reading, at 400, 500 and 600.
+// Both are self-hosted by next/font and preloaded. --font-serif and
+// --font-sans stay available as aliases (see globals.css).
+const display = Bodoni_Moda({
   subsets: ["latin"],
   axes: ["opsz"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-display",
   display: "swap",
+  fallback: ["Didot", "Bodoni 72", "Georgia", "serif"],
 });
 
-const sans = Archivo({
+const text = Manrope({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-text",
   display: "swap",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -32,11 +37,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-US" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en-US" className={`${display.variable} ${text.variable}`}>
       <body>
         {/* Without scripts, show the footer straight away. */}
         <noscript><style>{`[data-footer]{visibility:visible!important}`}</style></noscript>

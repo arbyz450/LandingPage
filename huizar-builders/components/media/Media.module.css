@@ -1,0 +1,171 @@
+/* Media: film, photo and drawing states (see Media.tsx). Pictures are frameless:
+   no radius, shadow or border unless a plate around them clips them. */
+
+/* ---------- Film ---------- */
+.film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The poster is held over the film until real frames are showing, then fades. */
+.poster {
+  z-index: 1;
+  object-fit: cover;
+  transition: opacity 0.4s ease;
+}
+.box[data-state="live"] .poster {
+  opacity: 0;
+}
+
+/* Pause / play (WCAG 2.2.2): a 44px target around a 28px frosted circle. */
+.toggle,
+.toggleInline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle {
+  position: absolute;
+  z-index: 3;
+  right: 8px; /* the visible circle sits 16px in */
+  bottom: 8px;
+}
+@media (min-width: 1024px) {
+  .toggle {
+    right: 16px; /* 24px to the circle */
+    bottom: 16px;
+  }
+}
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  /* Dense enough that the white icon keeps 3:1 over a white sky (1.4.11). */
+  background: rgba(7, 22, 48, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.toggle:hover .dot,
+.toggleInline:hover .dot {
+  background: rgba(7, 22, 48, 0.72);
+  border-color: #fff;
+}
+.toggle:focus-visible,
+.toggleInline:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  /* A navy inner ring keeps the white ring visible on pale pictures. */
+  box-shadow: 0 0 0 2px rgba(4, 11, 24, 0.85);
+}
+.icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---------- Tag ---------- */
+/* On photographs and films the label sits in a soft navy corner, solid (.62)
+   under the text, so it keeps at least 4.5:1 even over a white sky, then
+   eased out to nothing (no visible edge). Drawings are navy already. */
+.tagScrim {
+  --s: 16rem; /* solid run from the right edge: the label plus its 16-32px inset */
+  --v: 2.5rem; /* solid run from the top */
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: min(100%, 40rem);
+  height: 7rem;
+  pointer-events: none;
+  background: linear-gradient(
+    270deg,
+    rgba(4, 11, 24, 0.62) 0,
+    rgba(4, 11, 24, 0.62) var(--s),
+    rgba(4, 11, 24, 0.44) calc(var(--s) + (100% - var(--s)) * 0.25),
+    rgba(4, 11, 24, 0.22) calc(var(--s) + (100% - var(--s)) * 0.5),
+    rgba(4, 11, 24, 0.07) calc(var(--s) + (100% - var(--s)) * 0.75),
+    rgba(4, 11, 24, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 var(--v),
+    rgba(0, 0, 0, 0.7) calc(var(--v) + (100% - var(--v)) * 0.25),
+    rgba(0, 0, 0, 0.36) calc(var(--v) + (100% - var(--v)) * 0.5),
+    rgba(0, 0, 0, 0.11) calc(var(--v) + (100% - var(--v)) * 0.75),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 var(--v),
+    rgba(0, 0, 0, 0.7) calc(var(--v) + (100% - var(--v)) * 0.25),
+    rgba(0, 0, 0, 0.36) calc(var(--v) + (100% - var(--v)) * 0.5),
+    rgba(0, 0, 0, 0.11) calc(var(--v) + (100% - var(--v)) * 0.75),
+    transparent 100%
+  );
+}
+@media (min-width: 768px) {
+  .tagScrim {
+    --v: 3rem;
+    height: 8rem;
+  }
+}
+@media (min-width: 1024px) {
+  .tagScrim {
+    --v: 3.5rem;
+    height: 9rem;
+  }
+}
+
+/* ---------- Drawing (placeholder) ---------- */
+.sweep {
+  pointer-events: none;
+  overflow: hidden;
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(100deg, transparent 42%, rgba(156, 188, 255, 0.09) 50%, transparent 58%);
+  transform: translateX(-60%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ambient {
+    animation: drift 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .sweep::after {
+    animation: sweep 11s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+}
+/* Off screen, the loops hold still and cost nothing. */
+.drawing[data-inview="false"] .ambient,
+.drawing[data-inview="false"] .sweep::after {
+  animation-play-state: paused;
+}
+.drawing[data-inview="false"] .ambient {
+  will-change: auto;
+}
+@keyframes drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
+}
+@keyframes sweep {
+  0%, 55% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}

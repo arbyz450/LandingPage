@@ -12,14 +12,25 @@ import Lines from "@/components/motion/Lines";
 import { expertiseIntro, services, servicesHub } from "@/content/site";
 import { pageMetadata, servicesHubJsonLd } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: servicesHub.metaTitle, description: servicesHub.metaDescription, path: "/services" });
+export const metadata = pageMetadata({ title: servicesHub.metaTitle, description: servicesHub.metaDescription, path: "/services", image: false });
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
+ * A stretched link: the service name is the link (so its accessible name is
+ * exactly its visible text), and its ::after covers the whole card, so the
+ * picture and the caption are clicked through to it. The card's focus ring is
+ * drawn on that layer. No ancestor between the link and the card may take a
+ * transform (it would become the layer's containing block), so the caption's
+ * fades sit on the lines themselves, inside the link for the name.
+ */
+const STRETCHED =
+  "block after:absolute after:inset-0 after:z-[3] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:[outline-color:var(--focus-ring)]";
+
+/**
  * The services index (Romanza's portfolio index): a centred title block, then
  * one card per service with a persistent caption, three across and then two
- * wider on large screens. Each card is a single link to its page.
+ * wider on large screens. The whole card leads to its page.
  */
 export default function ServicesPage() {
   return (
@@ -27,7 +38,7 @@ export default function ServicesPage() {
       <JsonLd data={servicesHubJsonLd()} />
       <Navbar />
       <div data-curtain className="relative z-10 bg-white shadow-curtain">
-        <main>
+        <main id="content" tabIndex={-1} className="outline-none">
           <div className="relative">
             <ServiceHero
               kicker={servicesHub.kicker}
@@ -56,36 +67,41 @@ export default function ServicesPage() {
                     const slot = { src: s.image, video: s.video, alt: s.imageAlt, drawing: s.drawing };
                     const tag = mediaTag(slot, { film: "still" });
                     const onPicture = resolveMedia(slot, { film: "still" }).kind !== "drawing";
+                    // In the row of three, the label and the name each hold two lines'
+                    // height, so the summaries below share one baseline however
+                    // the names wrap (labels run on one line from 1280px).
+                    const even = wide ? "" : "lg:min-h-[2lh]";
                     return (
-                      <li key={s.slug} className={wide ? "lg:col-span-6" : "lg:col-span-4"}>
-                        <Link href={`/services/${s.slug}`} aria-labelledby={`hub-${s.slug}`} className="group block">
-                          <div
-                            data-strip
-                            data-delay={delay}
-                            className={`relative aspect-[4/5] overflow-hidden bg-navy-900 ${wide ? "lg:aspect-[3/2]" : ""}`}
-                          >
-                            <Media
-                              {...slot}
-                              film="still"
-                              sizes={wide ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-                              className="absolute inset-0 transition-transform duration-700 ease-zoom group-hover:scale-105 group-focus-visible:scale-105"
-                            />
-                            {/* Outside the zooming picture, so the tag holds still. */}
-                            {tag && <Tag label={tag} onMedia={onPicture} />}
-                          </div>
-                          <div data-fade data-delay={delay} className="mt-6">
-                            <p className="label leading-[1.4] text-ink-3">({num(i)}) {s.kicker}</p>
-                            <h3
-                              id={`hub-${s.slug}`}
-                              className="title mt-4 flex items-start justify-between gap-6 text-display-sm text-navy-900 transition-colors duration-500 group-hover:text-cobalt group-focus-visible:text-cobalt"
-                            >
-                              {s.name}
-                              <Arrow className="mt-[0.4em] transition-transform duration-500 ease-expo group-hover:translate-x-2 group-focus-visible:translate-x-2" />
-                            </h3>
-                            <p className="body mt-4">{s.summary}</p>
-                            <p className="spec mt-4 text-ink-3">{s.scope.slice(0, 3).join(" · ")}</p>
-                          </div>
-                        </Link>
+                      <li key={s.slug} className={`group relative ${wide ? "lg:col-span-6" : "lg:col-span-4"}`}>
+                        <div
+                          data-strip
+                          data-delay={delay}
+                          className={`relative aspect-[4/5] overflow-hidden bg-navy-900 ${wide ? "lg:aspect-[3/2]" : ""}`}
+                        >
+                          <Media
+                            {...slot}
+                            film="still"
+                            sizes={wide ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                            className="absolute inset-0 transition-transform duration-700 ease-zoom group-hover:scale-105 group-has-[:focus-visible]:scale-105"
+                          />
+                          {/* Outside the zooming picture, so the tag holds still. */}
+                          {tag && <Tag label={tag} onMedia={onPicture} />}
+                        </div>
+                        <div className="mt-6">
+                          <p data-fade data-delay={delay} className={`label leading-[1.4] text-ink-3 ${wide ? "" : "lg:min-h-[2lh] xl:min-h-0"}`}>
+                            ({num(i)}) {s.kicker}
+                          </p>
+                          <h3 className={`title mt-4 text-display-sm text-navy-900 transition-colors duration-500 group-hover:text-cobalt group-has-[:focus-visible]:text-cobalt ${even}`}>
+                            <Link href={`/services/${s.slug}`} className={STRETCHED}>
+                              <span data-fade data-delay={delay} className="flex items-start justify-between gap-6">
+                                {s.name}
+                                <Arrow className="mt-[0.4em] transition-transform duration-500 ease-expo group-hover:translate-x-2 group-has-[:focus-visible]:translate-x-2" />
+                              </span>
+                            </Link>
+                          </h3>
+                          <p data-fade data-delay={delay} className="body mt-4">{s.summary}</p>
+                          <p data-fade data-delay={delay} className="spec mt-4 text-ink-3">{s.scope.slice(0, 3).join(" · ")}</p>
+                        </div>
                       </li>
                     );
                   })}

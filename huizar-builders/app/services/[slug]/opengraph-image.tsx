@@ -1,7 +1,9 @@
 import { renderOg, ogSize } from "@/lib/ogImage";
 import { services, site } from "@/content/site";
 
-export const alt = `${site.name} service`;
+// Each service page names its card with an alt of its own (the service's
+// name, in its generateMetadata); this is the file's fallback.
+export const alt = `${site.name}: office construction services`;
 export const size = ogSize;
 export const contentType = "image/png";
 

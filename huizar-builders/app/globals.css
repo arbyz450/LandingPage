@@ -189,10 +189,9 @@
     font-weight: 400;
     font-size: 1.1875rem;
     line-height: 1.35;
-    /* No question ends on a word of its own ("take / on?"); balance where
-       pretty is not supported. */
+    /* No question ends on a word of its own ("take / on?"). Balance, not
+       pretty: Chromium's pretty still leaves "/ occupation?" at 390px. */
     text-wrap: balance;
-    text-wrap: pretty;
   }
   @media (min-width: 768px) {
     .faq-q { font-size: 1.375rem; }

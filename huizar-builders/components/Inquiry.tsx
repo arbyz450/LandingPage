@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { inquiry, site } from "@/content/site";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
@@ -7,20 +8,58 @@ import Lines from "./motion/Lines";
 
 type Status = "idle" | "sending" | "sent" | "error";
 type LenisLike = { scrollTo: (t: number, o?: object) => void };
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+const errorId = (name: string) => `inquiry-${name}-error`;
+
+/** Why the browser rejected a field, in words (shown under it). */
+function messageFor(el: Control) {
+  if (el.validity.valueMissing) return el instanceof HTMLSelectElement ? "Choose one of the options." : "This field is required.";
+  if (el.validity.typeMismatch && el.type === "email") return "Enter an email address, such as name@company.com.";
+  return el.validationMessage;
+}
+
+/**
+ * The written error under a rejected field, tied to it by aria-describedby:
+ * the red underline is never the only sign.
+ */
+function FieldError({ name, message }: { name: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={errorId(name)} className="small mt-2 text-[#b42318]">
+      Error: {message}
+    </p>
+  );
+}
+
+/** The asterisk of a required field, explained above the form; the field itself says "required". */
+const Req = () => <span aria-hidden="true"> *</span>;
 
 /** A select on the same underline as the inputs; the chevron is drawn by select.field. */
-function Select({ name, label, options, required, defaultValue = "" }: { name: string; label: string; options: string[]; required?: boolean; defaultValue?: string }) {
+function Select({ name, label, options, required, defaultValue = "", error }: { name: string; label: string; options: string[]; required?: boolean; defaultValue?: string; error?: string }) {
   return (
-    <label className="block">
-      <span className="field-label">{label}</span>
-      {/* "Select" (no choice yet) reads as a placeholder, in ink-3 like the inputs' placeholders. */}
-      <select name={name} required={required} defaultValue={defaultValue} className="field [&:has(option[value='']:checked)]:text-ink-3">
-        <option value="" disabled>Select</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-    </label>
+    <div>
+      <label className="block">
+        <span className="field-label">
+          {label}
+          {required && <Req />}
+        </span>
+        {/* "Select" (no choice yet) reads as a placeholder, in ink-3 like the inputs' placeholders. */}
+        <select
+          name={name}
+          required={required}
+          defaultValue={defaultValue}
+          aria-describedby={error ? errorId(name) : undefined}
+          className="field [&:has(option[value='']:checked)]:text-ink-3"
+        >
+          <option value="" disabled>Select</option>
+          {options.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+      </label>
+      <FieldError name={name} message={error} />
+    </div>
   );
 }
 
@@ -28,10 +67,12 @@ function Select({ name, label, options, required, defaultValue = "" }: { name: s
  * Qualified project inquiry: who, what, how large, how soon. Underline-only
  * fields on a white-to-mist wash, a satin submit, and a satin "received" card.
  * Validation is the browser's own (required, type=email); a field the browser
- * rejects also gets aria-invalid, which turns its underline red, until fixed.
+ * rejects also gets aria-invalid, which turns its underline red, and a written
+ * error beneath it (named by aria-describedby), until fixed.
  */
 export default function Inquiry({ defaultType = "" }: { defaultType?: string }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const root = useRef<HTMLElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const sent = useRef<HTMLDivElement>(null);
@@ -62,11 +103,19 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
   }, root);
 
   // The browser's own validation fires "invalid" on each rejected field
-  // (it does not bubble, so listen in the capture phase).
+  // (it does not bubble, so listen in the capture phase). The errors are
+  // written at once (flushSync), before the browser moves focus to the first
+  // rejected field, so that field is announced with its error.
   useEffect(() => {
     const f = form.current;
     if (!f) return;
-    const mark = (e: Event) => (e.target as Element).setAttribute("aria-invalid", "true");
+    const mark = (e: Event) => {
+      const el = e.target as Control;
+      el.setAttribute("aria-invalid", "true");
+      if (!el.name) return;
+      const message = messageFor(el);
+      flushSync(() => setErrors((prev) => (prev[el.name] === message ? prev : { ...prev, [el.name]: message })));
+    };
     f.addEventListener("invalid", mark, true);
     return () => f.removeEventListener("invalid", mark, true);
   }, [status]);
@@ -88,10 +137,26 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
     }
   }, [status]);
 
+  // A rejected field is cleared as soon as it is valid; until then its
+  // message follows what is wrong now (empty, then a malformed address).
   function clearInvalid(e: React.FormEvent<HTMLFormElement>) {
-    const t = e.target as HTMLInputElement;
-    if (t.getAttribute("aria-invalid") === "true" && t.validity?.valid) t.removeAttribute("aria-invalid");
+    const t = e.target as Control;
+    if (t.getAttribute("aria-invalid") !== "true" || !t.validity) return;
+    if (t.validity.valid) {
+      t.removeAttribute("aria-invalid");
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[t.name];
+        return next;
+      });
+    } else {
+      const message = messageFor(t);
+      setErrors((prev) => (prev[t.name] === message ? prev : { ...prev, [t.name]: message }));
+    }
   }
+
+  /** aria-describedby for a field: its written error, while it has one. */
+  const describe = (name: string) => (errors[name] ? errorId(name) : undefined);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -162,29 +227,43 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
               {/* Honeypot: hidden from people, filled in by bots. */}
               <input type="text" name="nickname" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-              <label className="block">
-                <span className="field-label">Full name *</span>
-                <input name="name" required autoComplete="name" className="field" />
-              </label>
-              <label className="block">
-                <span className="field-label">Company *</span>
-                <input name="company" required autoComplete="organization" className="field" />
-              </label>
-              <label className="block">
-                <span className="field-label">Email *</span>
-                <input name="email" type="email" required autoComplete="email" className="field" />
-              </label>
+              <p className="small text-ink-3 sm:col-span-2">Fields marked * are required.</p>
+
+              <div>
+                <label className="block">
+                  <span className="field-label">Full name<Req /></span>
+                  <input name="name" required autoComplete="name" aria-describedby={describe("name")} className="field" />
+                </label>
+                <FieldError name="name" message={errors.name} />
+              </div>
+              <div>
+                <label className="block">
+                  <span className="field-label">Company<Req /></span>
+                  <input name="company" required autoComplete="organization" aria-describedby={describe("company")} className="field" />
+                </label>
+                <FieldError name="company" message={errors.company} />
+              </div>
+              <div>
+                <label className="block">
+                  <span className="field-label">Email<Req /></span>
+                  <input name="email" type="email" required autoComplete="email" aria-describedby={describe("email")} className="field" />
+                </label>
+                <FieldError name="email" message={errors.email} />
+              </div>
               <label className="block">
                 <span className="field-label">Telephone</span>
                 <input name="phone" type="tel" autoComplete="tel" className="field" />
               </label>
 
-              <Select name="role" label="Your role *" options={inquiry.roles} required />
-              <label className="block">
-                <span className="field-label">Project location *</span>
-                <input name="location" required placeholder="City or address" className="field" />
-              </label>
-              <Select name="projectType" label="Project type *" options={inquiry.projectTypes} required defaultValue={defaultType} />
+              <Select name="role" label="Your role" options={inquiry.roles} required error={errors.role} />
+              <div>
+                <label className="block">
+                  <span className="field-label">Project location<Req /></span>
+                  <input name="location" required placeholder="City or address" aria-describedby={describe("location")} className="field" />
+                </label>
+                <FieldError name="location" message={errors.location} />
+              </div>
+              <Select name="projectType" label="Project type" options={inquiry.projectTypes} required defaultValue={defaultType} error={errors.projectType} />
               <Select name="size" label="Approximate size" options={inquiry.sizes} />
               <Select name="budget" label="Construction budget" options={inquiry.budgets} />
               <Select name="timeline" label="Target start" options={inquiry.timelines} />

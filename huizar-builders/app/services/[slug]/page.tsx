@@ -27,8 +27,25 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Props): Metadata {
   const s = services.find((x) => x.slug === params.slug);
   if (!s) return {};
-  return pageMetadata({ title: s.metaTitle, description: s.metaDescription, path: `/services/${s.slug}` });
+  // The card is this segment's opengraph-image file, named here so its alt
+  // can name the service.
+  return pageMetadata({
+    title: s.metaTitle,
+    description: s.metaDescription,
+    path: `/services/${s.slug}`,
+    image: { url: `/services/${s.slug}/opengraph-image`, alt: `${site.name}: ${s.name}` },
+  });
 }
+
+/**
+ * A stretched link (as on the services index): the service name is the link,
+ * so its accessible name is its visible text, and its ::after covers the whole
+ * card, picture included; the card's focus ring is drawn on that layer. No
+ * ancestor between the link and the card may take a transform, so the
+ * caption's fades sit on its lines, inside the link for the name.
+ */
+const STRETCHED =
+  "block after:absolute after:inset-0 after:z-[3] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:[outline-color:var(--focus-ring)]";
 
 /**
  * Where each service's picture is centred in the wide hero plate (and in the
@@ -63,7 +80,7 @@ export default function ServicePage({ params }: Props) {
       <JsonLd data={serviceJsonLd(s)} />
       <Navbar />
       <div data-curtain className="relative z-10 bg-white shadow-curtain">
-        <main>
+        <main id="content" tabIndex={-1} className="outline-none">
           <div className="relative">
             <ServiceHero
               kicker={s.kicker}
@@ -151,30 +168,29 @@ export default function ServicePage({ params }: Props) {
                   const onPicture = resolveMedia(slot, { film: "still" }).kind !== "drawing";
                   const delay = (i * 0.12).toFixed(2);
                   return (
-                    <li key={r.slug}>
-                      <Link href={`/services/${r.slug}`} aria-labelledby={`rel-${r.slug}`} className="group block">
-                        <div data-strip data-delay={delay} className="relative aspect-[3/2] overflow-hidden bg-navy-900">
-                          <Media
-                            {...slot}
-                            film="still"
-                            sizes="(min-width: 768px) 33vw, 100vw"
-                            className="absolute inset-0 transition-transform duration-700 ease-zoom group-hover:scale-105 group-focus-visible:scale-105"
-                          />
-                          {/* Outside the zooming picture, so the tag holds still. */}
-                          {tag && <Tag label={tag} onMedia={onPicture} />}
-                        </div>
-                        <div data-fade data-delay={delay} className="mt-5">
-                          <p className="label leading-[1.4] text-ink-3">({r.kicker})</p>
-                          <h3
-                            id={`rel-${r.slug}`}
-                            className="title mt-4 flex items-start justify-between gap-4 text-display-sm text-navy-900 transition-colors duration-500 group-hover:text-cobalt group-focus-visible:text-cobalt"
-                          >
-                            {r.name}
-                            <Arrow className="mt-[0.4em] transition-transform duration-500 ease-expo group-hover:translate-x-2 group-focus-visible:translate-x-2" />
-                          </h3>
-                          <p className="small mt-3 max-w-[30rem]">{r.summary}</p>
-                        </div>
-                      </Link>
+                    <li key={r.slug} className="group relative">
+                      <div data-strip data-delay={delay} className="relative aspect-[3/2] overflow-hidden bg-navy-900">
+                        <Media
+                          {...slot}
+                          film="still"
+                          sizes="(min-width: 768px) 33vw, 100vw"
+                          className="absolute inset-0 transition-transform duration-700 ease-zoom group-hover:scale-105 group-has-[:focus-visible]:scale-105"
+                        />
+                        {/* Outside the zooming picture, so the tag holds still. */}
+                        {tag && <Tag label={tag} onMedia={onPicture} />}
+                      </div>
+                      <div className="mt-5">
+                        <p data-fade data-delay={delay} className="label leading-[1.4] text-ink-3">({r.kicker})</p>
+                        <h3 className="title mt-4 text-display-sm text-navy-900 transition-colors duration-500 group-hover:text-cobalt group-has-[:focus-visible]:text-cobalt">
+                          <Link href={`/services/${r.slug}`} className={STRETCHED}>
+                            <span data-fade data-delay={delay} className="flex items-start justify-between gap-4">
+                              {r.name}
+                              <Arrow className="mt-[0.4em] transition-transform duration-500 ease-expo group-hover:translate-x-2 group-has-[:focus-visible]:translate-x-2" />
+                            </span>
+                          </Link>
+                        </h3>
+                        <p data-fade data-delay={delay} className="small mt-3 max-w-[30rem]">{r.summary}</p>
+                      </div>
                     </li>
                   );
                 })}

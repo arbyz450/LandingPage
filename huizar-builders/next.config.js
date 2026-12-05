@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  // A second build directory lets a dev server run beside a production one.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Fonts read by the social-image routes, should they ever render at request time.
   experimental: {
     outputFileTracingIncludes: {

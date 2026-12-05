@@ -4,6 +4,7 @@ import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import Link from "next/link";
 import { site, services, footerLine } from "@/content/site";
 import { credits } from "@/content/credits";
+import { hasFile } from "@/lib/media";
 import { licenseLookupUrl } from "@/lib/seo";
 import Lines from "./motion/Lines";
 import { Arrow, scrollToId } from "./Navbar";
@@ -35,6 +36,20 @@ export default function Footer() {
     });
   }, root);
 
+  // Sticky to the foot of the screen, behind the page. A footer taller than
+  // the screen (phones) is held by its top instead (the negative bottom
+  // offset), so it is uncovered from the top and then scrolls on: none of it
+  // is ever out of reach.
+  useEffect(() => {
+    const footer = root.current;
+    if (!footer) return;
+    const measure = () => footer.style.setProperty("--foot-h", `${footer.offsetHeight}px`);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(footer);
+    return () => ro.disconnect();
+  }, []);
+
   // The footer waits, invisible, behind the page until the reader nears the end,
   // so it is never painted (or measured as the largest element) on first load.
   useEffect(() => {
@@ -48,6 +63,34 @@ export default function Footer() {
     return () => io.disconnect();
   }, []);
 
+  // Keyboard focus on a footer link while the page still lies over it (or,
+  // on phones, below the screen): scroll until the page has passed and the
+  // link is in view, so a focused control is never hidden (WCAG 2.4.11).
+  const onFocus = (e: React.FocusEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement;
+    const curtain = document.querySelector<HTMLElement>("[data-curtain]");
+    if (!curtain) return;
+    type Lenis = { scrollTo: (y: number, o?: { immediate?: boolean; force?: boolean }) => void };
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    const max = () => document.documentElement.scrollHeight - window.innerHeight;
+    const to = (y: number) => {
+      const top = Math.max(0, Math.min(max(), Math.round(y)));
+      if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+      else window.scrollTo(0, top);
+    };
+    requestAnimationFrame(() => {
+      const cover = curtain.getBoundingClientRect().bottom;
+      const r = target.getBoundingClientRect();
+      if (r.top >= Math.max(cover, 0) && r.bottom <= window.innerHeight) return;
+      // First where the page has just passed, then on until the link shows.
+      to(window.scrollY + cover);
+      requestAnimationFrame(() => {
+        const b = target.getBoundingClientRect().bottom;
+        if (b > window.innerHeight - 16) to(window.scrollY + b - window.innerHeight + 32);
+      });
+    });
+  };
+
   // The inquiry form is on this page (home, the hub, every service page):
   // glide to it; otherwise the link goes to the home page's form.
   const toForm = (e: React.MouseEvent) => {
@@ -60,7 +103,14 @@ export default function Footer() {
   const tel = site.phone.replace(/[^\d+]/g, "");
 
   return (
-    <footer ref={root} data-footer data-header="dark" className="invisible sticky bottom-0 z-0 overflow-hidden bg-navy-900 bg-footer text-white">
+    <footer
+      ref={root}
+      data-footer
+      data-header="dark"
+      onFocus={onFocus}
+      className="invisible sticky z-0 overflow-hidden bg-navy-900 bg-footer text-white"
+      style={{ bottom: "min(0px, calc(100svh - var(--foot-h, 100svh)))" }}
+    >
       <div data-foot-inner className="container-site relative flex min-h-[100svh] flex-col justify-between pb-8 pt-32">
         <div className="grid gap-y-14 md:grid-cols-12 md:gap-x-6 lg:gap-x-10">
           <div className="md:col-span-12 lg:col-span-6">
@@ -114,7 +164,7 @@ export default function Footer() {
             )}
             <p>{site.tagline}</p>
             {/* Placeholder photographs and films are licensed stock: credited on their own page. */}
-            {credits.length > 0 && (
+            {credits.some((c) => hasFile(c.path)) && (
               <p>
                 <Link href="/credits" className="inline-flex min-h-[44px] items-center underline decoration-white/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
                   Image credits

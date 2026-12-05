@@ -4,7 +4,6 @@ import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
 import { site } from "@/content/site";
 import Lines from "./motion/Lines";
-import { revealFocusable } from "./motion/revealFocusable";
 import Media, { mediaTag, resolveMedia, type DrawingName } from "./media/Media";
 import { scrollToId } from "./Navbar";
 
@@ -41,7 +40,7 @@ export default function Faq({ items, title, id = "faq", media }: Props) {
     const el = root.current!;
     const mm = gsap.matchMedia(el);
     mm.add(MOTION, () => {
-      reveals(el);
+      const off = reveals(el);
       // The rules draw left to right, one after another.
       const list = el.querySelector("[data-acc]");
       if (list) {
@@ -58,8 +57,7 @@ export default function Faq({ items, title, id = "faq", media }: Props) {
           scrollTrigger: { trigger: block.parentElement ?? block, start: "top 75%" },
         });
       }
-      // Questions and the button fade with opacity only: they stay in the tab order.
-      return revealFocusable(el);
+      return off;
     });
   }, root);
 
@@ -74,7 +72,7 @@ export default function Faq({ items, title, id = "faq", media }: Props) {
           </h2>
           <span data-rule data-delay="0.3" aria-hidden="true" className="hair-left" />
           <a
-            data-fade-focus
+            data-fade
             data-delay="0.2"
             href="#inquire"
             onClick={(e) => {
@@ -111,7 +109,7 @@ export default function Faq({ items, title, id = "faq", media }: Props) {
             {items.map((f, i) => {
               const isOpen = open === i;
               return (
-                <li key={f.q} data-fade-focus className="relative">
+                <li key={f.q} data-fade className="relative">
                   <span data-acc-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-navy-900/15" />
                   <h3>
                     <button

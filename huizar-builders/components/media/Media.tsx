@@ -35,15 +35,14 @@
  * film loads and plays when >= 50% on screen and pauses below 20%, after window load (the hero,
  * with priority, starts on its own after load + idle and >= 1200ms after first paint). At most 3
  * play at once (1 below 768px). Reduced motion, Save-Data or 2G: poster + "Play" toggle only.
- * Boxes narrower than 280px keep the poster. Tab hidden pauses all. The toggle is added on the
+ * Boxes narrower than 240px keep the poster. Tab hidden pauses all. The toggle is added on the
  * client once the film can run, so the server HTML holds only the poster and an empty <video>.
  * Covered scenes: set data-covered="true" on any ancestor (e.g. the sticky hero, an E plate) when
  * another scene covers it, and remove it (or "false") on enter-back; films inside pause/resume.
  *
  * Hero: <Media ... priority toggle="external" className="absolute inset-0" /> plus a
  * <span data-film-toggle-slot /> in the strip row; leave `tag` off (the header covers the top-right)
- * and print mediaTag(...) in the strip row instead. components/Photo.tsx is the old API: it tags
- * stock media automatically (drawings untagged) — prefer Media with an explicit `tag`.
+ * and print mediaTag(...) in the strip row instead.
  */
 import Image from "next/image";
 import { resolveMedia, tagFor, type DrawingName } from "@/lib/media";
@@ -51,7 +50,7 @@ import Drawing from "./Drawing";
 import Film from "./Film";
 import { Tag, boxClass } from "./parts";
 
-export { mediaTag, resolveMedia, hasMedia, hasPhoto, hasFilm, imageSize, REPRESENTATIVE, ILLUSTRATIVE } from "@/lib/media";
+export { mediaTag, resolveMedia, REPRESENTATIVE, ILLUSTRATIVE } from "@/lib/media";
 export type { MediaSlot, ResolvedMedia, DrawingName } from "@/lib/media";
 
 export type MediaProps = {

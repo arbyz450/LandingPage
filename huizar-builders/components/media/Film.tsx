@@ -8,8 +8,11 @@ import styles from "./Media.module.css";
 
 const PAUSE = "Pause background film";
 const PLAY = "Play background film";
-/** Narrower than this, a film is not worth its bytes: the poster stays. */
-const MIN_WIDTH = 280;
+/**
+ * Narrower than this, a film is not worth its bytes: the poster stays. Low
+ * enough for a phone's arch card (68vw) and the About figure at 1024px.
+ */
+const MIN_WIDTH = 240;
 /** Fine-grained, so a box taller than the screen is still measured well (see `onScreen`). */
 const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20);
 const pausedKey = (video: string) => `hb-film-paused:${video}`;
@@ -118,7 +121,9 @@ export default function Film({
     if (!el || !v) return;
     // Too small to be worth its bytes, or inside a link (where a pause button
     // cannot live): the poster stays, which needs no control.
-    if (el.getBoundingClientRect().width < MIN_WIDTH || el.closest("a[href]")) return;
+    // offsetWidth is the layout width, before transforms: a card that starts
+    // scaled down at the side of the arch is measured at its full size.
+    if (el.offsetWidth < MIN_WIDTH || el.closest("a[href]")) return;
 
     const mountedAt = performance.now();
     let ratio = 0;

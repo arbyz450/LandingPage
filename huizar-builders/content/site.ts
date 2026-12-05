@@ -338,7 +338,17 @@ export const services: Service[] = [
   },
 ];
 
-export const servicesHub = {
+export const servicesHub: {
+  metaTitle: string;
+  metaDescription: string;
+  kicker: string;
+  title: string;
+  image: string;
+  /** Optional silent loop for the hub's hero; image is its first frame. */
+  video?: string;
+  imageAlt: string;
+  body: string;
+} = {
   metaTitle: `Office Construction Services, ${CITY} | Huizar Builders`,
   metaDescription: `Ground-up office buildings, corporate headquarters, Class A interiors, repositioning and preconstruction in ${AREA}.`,
   kicker: "What we build",
@@ -411,7 +421,17 @@ export const audiences: { key: string; label: string; title: string; text: strin
  * Write them as a monograph caption; "Confidential" clients are fine.
  * While empty, the site shows who the firm builds for instead.
  */
-export const projects: { name: string; type: string; details: string; image: string; imageAlt: string }[] = [
+export const projects: {
+  name: string;
+  type: string;
+  /** "Century City" — shown after the type: "Headquarters · Century City". */
+  location?: string;
+  details: string;
+  image: string;
+  /** Optional silent loop; image is its first frame. */
+  video?: string;
+  imageAlt: string;
+}[] = [
   // { name: "Confidential law firm", type: "Headquarters", details: "Century City · 32,000 sq ft · 2 floors · Occupied, after-hours", image: "/images/project-1.jpg", imageAlt: "Reception with a stone desk and oak slat ceiling" },
 ];
 

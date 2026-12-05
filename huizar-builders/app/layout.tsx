@@ -8,15 +8,20 @@ import "./globals.css";
 // Two families. A hairline Bodoni (variable, with an optical-size axis that
 // sharpens the contrast at display sizes) for titles, labels and single italic
 // lines, set at weight 400 only; and Manrope for reading, at 400, 500 and 600.
-// Both are self-hosted by next/font and preloaded. --font-serif and
-// --font-sans stay available as aliases (see globals.css).
+// Both are self-hosted by next/font and preloaded.
+//
+// next/font has no metrics for Bodoni Moda, so its automatic fallback is off
+// and "Bodoni Moda Fallback" (globals.css) stands in while the font loads: a
+// Times-metric face resized to Bodoni's capitals, so titles keep their line
+// breaks when the real font arrives (no layout shift).
 const display = Bodoni_Moda({
   subsets: ["latin"],
   axes: ["opsz"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
-  fallback: ["Didot", "Bodoni 72", "Georgia", "serif"],
+  adjustFontFallback: false,
+  fallback: ["Bodoni Moda Fallback", "Georgia", "serif"],
 });
 
 const text = Manrope({

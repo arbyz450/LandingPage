@@ -120,14 +120,3 @@ export function tagFor(media: ResolvedMedia): string | null {
  * "(Representative image)", "(Illustrative drawing)" or null.
  */
 export const mediaTag = (slot: MediaSlot, opts?: ResolveOptions) => tagFor(resolveMedia(slot, opts));
-
-/** A photograph (or any listed file) exists and has its description. */
-export const hasPhoto = (src: string | undefined, alt: string | undefined) => hasFile(src) && written(alt);
-
-/** The slot would play a film. */
-export const hasFilm = (video: string | undefined, alt: string | undefined, src?: string) =>
-  resolveMedia({ src, video, alt }).kind === "film";
-
-/** The slot shows a real film or photograph rather than its drawing. */
-export const hasMedia = (src: string | undefined, alt: string | undefined, video?: string) =>
-  resolveMedia({ src, video, alt }).kind !== "drawing";

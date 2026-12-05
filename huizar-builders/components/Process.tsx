@@ -93,8 +93,12 @@ export default function Process() {
         </div>
       </div>
       {/* Its honesty tag, top right of the plate (the picture's own top edge sits
-          outside the plate from 768px). */}
-      {tag && <span className="media-tag media-tag--plain">{tag}</span>}
+          outside the plate from 768px), on the scrim's deep navy top. */}
+      {tag && (
+        <span className="caps pointer-events-none absolute right-4 top-4 z-[3] max-w-[calc(100%-2rem)] text-right leading-[1.4] text-white/70 md:right-6 md:top-6 lg:right-8 lg:top-8">
+          {tag}
+        </span>
+      )}
 
       {/* (b) The scrim: deep navy at the title, lighter through the cards. */}
       <div

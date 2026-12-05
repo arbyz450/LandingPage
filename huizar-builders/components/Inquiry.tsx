@@ -4,7 +4,6 @@ import { inquiry, site } from "@/content/site";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
 import Lines from "./motion/Lines";
-import { revealFocusable } from "./motion/revealFocusable";
 
 type Status = "idle" | "sending" | "sent" | "error";
 type LenisLike = { scrollTo: (t: number, o?: object) => void };
@@ -41,8 +40,7 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
     const el = root.current!;
     const mm = gsap.matchMedia(el);
     mm.add(MOTION, () => {
-      reveals(el);
-      const offs = [revealFocusable(el)];
+      const offs = [reveals(el)];
       const f = el.querySelector("form");
       if (f) {
         // Opacity only (never visibility), so every field stays in the tab order;
@@ -54,6 +52,8 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
         const show = () => {
           tween.progress(1);
         };
+        // Set up lazily: a field may already have focus.
+        if (f.contains(document.activeElement)) show();
         f.addEventListener("focusin", show);
         offs.push(() => f.removeEventListener("focusin", show));
       }
@@ -124,7 +124,7 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
           <p data-fade className="label mt-6 max-w-[28rem] leading-[1.5] text-ink-3">({inquiry.note})</p>
 
           {(site.phone || site.email) && (
-            <dl data-fade-focus className="mt-12 space-y-6 border-t border-rule pt-8">
+            <dl data-fade className="mt-12 space-y-6 border-t border-rule pt-8">
               {site.phone && (
                 <div>
                   <dt className="caps text-ink-3">Telephone</dt>

@@ -15,8 +15,6 @@ import { pageMetadata, servicesHubJsonLd } from "@/lib/seo";
 export const metadata = pageMetadata({ title: servicesHub.metaTitle, description: servicesHub.metaDescription, path: "/services" });
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
-/** An optional hub film (content/site.ts may add one later); shown once the file and alt exist. */
-const hubVideo = (servicesHub as { video?: string }).video;
 
 /**
  * The services index (Romanza's portfolio index): a centred title block, then
@@ -35,7 +33,7 @@ export default function ServicesPage() {
               kicker={servicesHub.kicker}
               title={servicesHub.title}
               crumbs={[{ name: "Services" }]}
-              media={{ src: servicesHub.image, video: hubVideo, alt: servicesHub.imageAlt, focal: "50% 40%" }}
+              media={{ src: servicesHub.image, video: servicesHub.video, alt: servicesHub.imageAlt, focal: "50% 40%" }}
             />
 
             <RevealScope as="section" data-header="light" aria-labelledby="hub-list" className="section-y relative z-10 bg-white">

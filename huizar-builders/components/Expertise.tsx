@@ -6,7 +6,6 @@ import { reveals } from "@/lib/reveal";
 import { resolveMedia, tagFor } from "@/lib/media";
 import { expertiseIntro, services, type Drawing } from "@/content/site";
 import Lines, { titleLines } from "./motion/Lines";
-import { revealFocusable } from "./motion/revealFocusable";
 import Media from "./media/Media";
 import { Tag } from "./media/parts";
 
@@ -41,10 +40,7 @@ export default function Expertise() {
   useDeferredGSAP(() => {
     const el = root.current!;
     const mm = gsap.matchMedia(el);
-    mm.add(MOTION, () => {
-      reveals(el);
-      return revealFocusable(el);
-    });
+    mm.add(MOTION, () => reveals(el));
 
     // The stack. Covering is state as well as motion: a covered plate pauses
     // its film (data-covered) even with reduced motion, where the plates
@@ -111,7 +107,7 @@ export default function Expertise() {
         </h2>
         <span data-rule aria-hidden="true" className="hair" />
         <p data-fade className="lead mx-auto max-w-[36rem] text-balance text-ink-2">{expertiseIntro.body}</p>
-        <Link data-fade-focus data-delay="0.15" href="/services" className="btn btn-satin mt-9">
+        <Link data-fade data-delay="0.15" href="/services" className="btn btn-satin mt-9">
           All services
         </Link>
       </header>
@@ -138,7 +134,7 @@ export default function Expertise() {
                       <Lines lines={titleLines(s.name)} />
                     </h3>
                     <p data-fade data-delay="0.15" className="body mt-6 max-w-[28rem]">{s.summary}</p>
-                    <Link data-fade-focus data-delay="0.3" href={`/services/${s.slug}`} className="btn btn-ice mt-8">
+                    <Link data-fade data-delay="0.3" href={`/services/${s.slug}`} className="btn btn-ice mt-8">
                       Explore<span className="sr-only"> {s.name}</span>
                     </Link>
                   </div>

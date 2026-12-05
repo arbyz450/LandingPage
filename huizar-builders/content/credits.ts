@@ -37,7 +37,7 @@ export const credits: Credit[] = [
     sourceUrl: "https://mixkit.co/free-stock-video/skyscrapers-during-darkness-falls-at-night-21573/",
     license: "Mixkit Stock Video Free License",
     licenseUrl: "https://mixkit.co/license/#videoFree",
-    changes: "Trimmed, looped with a cross-fade, resized and re-encoded without sound; still frame taken from the film.",
+    changes: "Trimmed, looped with a cross-fade, resized and re-encoded without sound; still frames taken from the film; a 9:16 crop (hero.portrait.mp4) is shown on phones.",
   },
   {
     path: "/media/studio.mp4",

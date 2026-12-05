@@ -36,9 +36,9 @@ export function generateMetadata({ params }: Props): Metadata {
  */
 const heroFocal: Record<string, string> = {
   "office-buildings": "50% 55%",
-  headquarters: "50% 35%", // a 9:16 film in a wide plate: keep the crown of the tower
-  interiors: "50% 45%",
-  repositioning: "65% 45%",
+  "corporate-headquarters": "50% 35%", // a 9:16 film in a wide plate: keep the crown of the tower
+  "office-interiors": "50% 45%",
+  "office-renovation": "65% 45%",
   preconstruction: "30% 50%",
 };
 

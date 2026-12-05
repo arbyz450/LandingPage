@@ -7,7 +7,6 @@ import { reveals } from "@/lib/reveal";
 import { resolveMedia, tagFor, type DrawingName } from "@/lib/media";
 import { projects, audiences, audiencesIntro } from "@/content/site";
 import Lines from "./motion/Lines";
-import { revealFocusable } from "./motion/revealFocusable";
 import Media from "./media/Media";
 import { Tag } from "./media/parts";
 import styles from "./Work.module.css";
@@ -65,20 +64,19 @@ function toCard(base: Omit<Card, "kind" | "tag" | "focal" | "zoom">, look?: { ph
 // that fits, so nothing on the page is invented.
 const usingProjects = projects.length > 0;
 const cards: Card[] = usingProjects
-  ? projects.map((p, i) => {
-      const x = p as typeof p & { video?: string; location?: string };
-      return toCard({
+  ? projects.map((p, i) =>
+      toCard({
         key: `project-${i}`,
         name: p.name,
         title: p.name,
-        spec: [p.type, x.location].filter(Boolean).join(" · "),
+        spec: [p.type, p.location].filter(Boolean).join(" · "),
         details: p.details,
         src: p.image,
-        video: x.video,
+        video: p.video,
         alt: p.imageAlt,
         drawing: SHEETS[i % SHEETS.length],
-      });
-    })
+      }),
+    )
   : audiences.map((a) =>
       toCard(
         {
@@ -302,10 +300,7 @@ export default function Work() {
   useDeferredGSAP(() => {
     const el = root.current!;
     const mm = gsap.matchMedia(el);
-    mm.add(MOTION, () => {
-      reveals(el);
-      return revealFocusable(el);
-    });
+    mm.add(MOTION, () => reveals(el));
     // Elyse H: the pictures rise into the arch at different speeds.
     mm.add(LARGE, () => {
       const stage = track.current!;
@@ -377,7 +372,7 @@ export default function Work() {
         <div className="container-site relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p data-fade className="label py-4 text-white/85">({intro.label})</p>
           {N > 1 && (
-            <div data-arch-controls data-fade-focus className="-mr-3 flex flex-wrap items-center max-sm:-ml-3">
+            <div data-arch-controls data-fade className="-mr-3 flex flex-wrap items-center max-sm:-ml-3">
               <div role="group" aria-label="Choose a slide" className="flex flex-wrap">
                 {cards.map((c, i) => {
                   const current = i === index;

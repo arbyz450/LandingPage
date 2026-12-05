@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP, MOTION } from "@/lib/gsap";
 import { site, services } from "@/content/site";
 
-export const sections = [
+const sections = [
   { href: "#about", label: "The Firm" },
   { href: "#expertise", label: "What We Build" },
   { href: "#work", label: "Who We Serve" },
@@ -156,15 +156,6 @@ export default function Navbar() {
 
     return () => cancelAnimationFrame(frame);
   });
-
-  // Whatever the browser scrolls into view for keyboard focus lands below the
-  // bar, never behind it (WCAG 2.4.11).
-  useEffect(() => {
-    const html = document.documentElement;
-    const before = html.style.scrollPaddingTop;
-    html.style.scrollPaddingTop = "6rem";
-    return () => { html.style.scrollPaddingTop = before; };
-  }, []);
 
   // Play the menu in or out. With reduced motion it simply appears and disappears.
   useEffect(() => {

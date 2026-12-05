@@ -2,15 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Stand-in for Bodoni Moda while it loads (see app/layout.tsx): a Times-metric
+   face scaled so capitals, which most display text is set in, take the same
+   width (Bodoni caps average .58em at display sizes, Times .579em), with
+   Bodoni's vertical metrics (ascent 2250, descent 800 per 2000). */
+@font-face {
+  font-family: "Bodoni Moda Fallback";
+  font-style: normal;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif");
+  size-adjust: 101%;
+  ascent-override: 111.39%;
+  descent-override: 39.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bodoni Moda Fallback";
+  font-style: italic;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("LiberationSerif-Italic");
+  size-adjust: 104%;
+  ascent-override: 108.17%;
+  descent-override: 38.46%;
+  line-gap-override: 0%;
+}
+
 /* =============================================================================
    BLUE HOUR MONOGRAPH: tokens
    ========================================================================== */
 
 :root {
-  /* Type. next/font sets --font-display (Bodoni Moda) and --font-text (Manrope)
-     on <html>; the old names stay as aliases so nothing breaks. */
-  --font-serif: var(--font-display);
-  --font-sans: var(--font-text);
+  /* Type: next/font sets --font-display (Bodoni Moda) and --font-text
+     (Manrope) on <html>. */
 
   /* Colour (contrast on white in brackets). */
   --navy-950: #040b18;
@@ -37,15 +58,8 @@
   --grad-ice-hover: linear-gradient(140deg, #dfe8f6 0%, #ffffff 100%);
   --grad-band: linear-gradient(160deg, #071630 0%, #0c2147 42%, #0b4f96 100%);
   --grad-plate: radial-gradient(120% 120% at 85% 0%, #173a74 0%, #0c2147 42%, #071630 78%);
-  /* Note: a var() inside a custom property resolves where it is declared, so
-     these two always use the root --hair. Elements that must follow their
-     surface use .hair / .hair-left / bg-hair, which resolve --hair locally. */
-  --grad-hair: linear-gradient(90deg, transparent 0%, var(--hair) 50%, transparent 100%);
-  --grad-hair-left: linear-gradient(90deg, var(--hair) 0%, transparent 100%);
   --scrim-hero-bottom: linear-gradient(180deg, rgba(4, 11, 24, 0) 45%, rgba(4, 11, 24, 0.9) 100%);
   --scrim-hero-left: linear-gradient(90deg, rgba(7, 22, 48, 0.88) 0%, rgba(7, 22, 48, 0.45) 40%, rgba(7, 22, 48, 0) 72%);
-  --scrim-film: linear-gradient(180deg, rgba(4, 11, 24, 0) 50%, rgba(4, 11, 24, 0.82) 100%);
-  --scrim-process: linear-gradient(180deg, rgba(7, 22, 48, 0.9) 0%, rgba(7, 22, 48, 0.5) 45%, rgba(7, 22, 48, 0.85) 100%);
   --wash: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
   --grad-footer: linear-gradient(180deg, #0c2147 0%, #071630 45%, #040b18 100%);
 
@@ -79,7 +93,7 @@
   --link-hover: #9cbcff;
 }
 /* Back to white (e.g. a light block inside a dark wrapper). */
-:where([data-header="light"], .on-light) {
+:where([data-header="light"]) {
   --fg: #071630;
   --fg-2: #3b4760;
   --fg-3: #5a6680;
@@ -90,7 +104,7 @@
 }
 /* The satin band (navy to cobalt): secondary text at white/80 or more, white
    hairlines, and no azure-light anywhere (4.29:1 at the cobalt end). */
-:where(.band, .bg-band, .on-band) {
+:where(.band) {
   --fg: #ffffff;
   --fg-2: rgba(255, 255, 255, 0.85);
   --fg-3: rgba(255, 255, 255, 0.8);
@@ -99,16 +113,14 @@
   --line-soft: rgba(255, 255, 255, 0.5);
   --link-hover: #ffffff;
 }
-/* Films and photographs: white focus rings on anything placed over them. */
-:where(.media) {
-  --focus-ring: #ffffff;
-}
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     font-optical-sizing: auto;
+    /* Whatever the browser scrolls into view for keyboard focus lands below
+       the fixed bar, never behind it (WCAG 2.4.11). */
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-white font-sans text-navy-900 antialiased;
@@ -154,10 +166,6 @@
     font-family: var(--font-display), Georgia, serif;
     font-weight: 400;
   }
-  /* The hero H1 size (pair with .title): "OFFICE / BUILDINGS". */
-  .hero {
-    @apply text-hero;
-  }
   /* A single emotional line in italic serif (the hero sub-line; uppercase is
      added there with the `uppercase` utility). */
   .italic-line {
@@ -193,19 +201,17 @@
     color: var(--fg);
   }
   /* Reading text: 17px / 1.85 from 1024px, on a 34rem measure. */
-  .body,
-  .body-copy {
+  .body {
     font-family: var(--font-text), system-ui, sans-serif;
     font-weight: 400;
     font-size: 1rem;
     line-height: 1.8;
     color: var(--fg-2);
+    max-width: 34rem;
   }
-  .body { max-width: 34rem; }
   @media (min-width: 1024px) {
     .lead { font-size: 1.1875rem; }
-    .body,
-    .body-copy { font-size: 1.0625rem; line-height: 1.85; }
+    .body { font-size: 1.0625rem; line-height: 1.85; }
   }
   .small {
     font-family: var(--font-text), system-ui, sans-serif;
@@ -215,11 +221,8 @@
     color: var(--fg-2);
   }
   /* Tracked capitals for buttons, nav, field labels and meta (line-height 1:
-     add leading-[1.4] where a caps line may wrap). .tiny is retired (it
-     rendered at 10.9px) and now renders like .caps, keeping its old 1.5
-     leading because legacy markup uses it for text that wraps. */
-  .caps,
-  .tiny {
+     add leading-[1.4] where a caps line may wrap). */
+  .caps {
     font-family: var(--font-text), system-ui, sans-serif;
     font-weight: 600;
     font-size: 0.75rem;
@@ -227,7 +230,6 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
-  .tiny { line-height: 1.5; }
   /* The spec line: hero strip, scope chips, "type · location". */
   .spec {
     font-family: var(--font-text), system-ui, sans-serif;
@@ -271,10 +273,7 @@
      ------------------------------------------------------------------------ */
   .btn,
   .btn-satin,
-  .btn-ice,
-  .pill,
-  .pill-light,
-  .pill-dark {
+  .btn-ice {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -299,9 +298,7 @@
   }
   .btn::before,
   .btn-satin::before,
-  .btn-ice::before,
-  .pill-light::before,
-  .pill-dark::before {
+  .btn-ice::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -312,48 +309,32 @@
   }
 
   /* On white or mist. White label: 8.16:1 at the lightest point. */
-  .btn-satin,
-  .pill-dark {
+  .btn-satin {
     color: #ffffff;
     background-color: #0c2147;
     background-image: var(--grad-satin);
   }
-  .btn-satin::before,
-  .pill-dark::before { background-image: var(--grad-satin-hover); }
+  .btn-satin::before { background-image: var(--grad-satin-hover); }
 
   /* On navy plates, the band and the footer. Navy label: 14.58:1 or better. */
-  .btn-ice,
-  .pill-light {
+  .btn-ice {
     color: #071630;
     background-color: #ffffff;
     background-image: var(--grad-ice);
   }
-  .btn-ice::before,
-  .pill-light::before { background-image: var(--grad-ice-hover); }
+  .btn-ice::before { background-image: var(--grad-ice-hover); }
 
   .btn:focus-visible::before,
   .btn-satin:focus-visible::before,
-  .btn-ice:focus-visible::before,
-  .pill-light:focus-visible::before,
-  .pill-dark:focus-visible::before { opacity: 1; }
+  .btn-ice:focus-visible::before { opacity: 1; }
   @media (hover: hover) {
     .btn:hover::before,
     .btn-satin:hover::before,
-    .btn-ice:hover::before,
-    .pill-light:hover::before,
-    .pill-dark:hover::before { opacity: 1; }
+    .btn-ice:hover::before { opacity: 1; }
   }
   .btn:disabled,
-  .btn[aria-disabled="true"],
-  .btn-satin:disabled,
-  .btn-ice:disabled,
-  .pill-dark:disabled,
-  .pill-light:disabled { cursor: not-allowed; opacity: 0.6; }
-  .btn:disabled::before,
-  .btn-satin:disabled::before,
-  .btn-ice:disabled::before,
-  .pill-dark:disabled::before,
-  .pill-light:disabled::before { opacity: 0; }
+  .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+  .btn:disabled::before { opacity: 0; }
   /* Header-sized (44px) and submit-sized (52px) variants. */
   .btn-sm { min-height: 44px; padding: 0 24px; }
   .btn-lg { min-height: 52px; padding: 0 36px; }
@@ -361,11 +342,9 @@
   /* ---------------------------------------------------------------------------
      Secondary actions: underlined, tracked capitals (Hermès). Colours follow
      the surface: navy then cobalt on white; white then azure-light on navy;
-     white on the band. The old outline pills now render as this link.
+     white on the band.
      ------------------------------------------------------------------------ */
-  .link-caps,
-  .pill-line-dark,
-  .pill-line-light {
+  .link-caps {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
@@ -387,26 +366,12 @@
       text-decoration-color 0.5s var(--ease-expo),
       text-underline-offset 0.5s var(--ease-expo);
   }
-  .pill-line-dark {
-    --fg: #071630;
-    --line-soft: rgba(7, 22, 48, 0.35);
-    --link-hover: #0b4f96;
-  }
-  .pill-line-light {
-    --fg: #ffffff;
-    --line-soft: rgba(255, 255, 255, 0.45);
-    --link-hover: #9cbcff;
-  }
-  .link-caps:focus-visible,
-  .pill-line-dark:focus-visible,
-  .pill-line-light:focus-visible {
+  .link-caps:focus-visible {
     color: var(--link-hover);
     text-decoration-color: currentColor;
   }
   @media (hover: hover) {
-    .link-caps:hover,
-    .pill-line-dark:hover,
-    .pill-line-light:hover {
+    .link-caps:hover {
       color: var(--link-hover);
       text-decoration-color: currentColor;
       text-underline-offset: 0.45em;
@@ -445,17 +410,13 @@
      layer over the media; they end in deep navy, never black.
      ------------------------------------------------------------------------ */
   .scrim-hero-bottom,
-  .scrim-hero-left,
-  .scrim-film,
-  .scrim-process {
+  .scrim-hero-left {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
   .scrim-hero-bottom { background-image: var(--scrim-hero-bottom); }
   .scrim-hero-left { background-image: var(--scrim-hero-left); }
-  .scrim-film { background-image: var(--scrim-film); }
-  .scrim-process { background-image: var(--scrim-process); }
 
   /* The FAQ figure's offset block: a satin rectangle peeking from the top-left
      behind the square picture. Place it before the (positioned) media box; GSAP
@@ -555,158 +516,12 @@
     mask-size: 51% 51%;
     mask-repeat: no-repeat;
   }
-
-  /* ---------------------------------------------------------------------------
-     Media: frameless (radius 0, no shadow). A film's poster is held over it
-     until real frames show (data-state="live"), then fades out in .4s.
-     ------------------------------------------------------------------------ */
-  .media {
-    position: relative;
-    overflow: hidden;
-    background-color: #071630;
-  }
-  .media__film,
-  .media__poster {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--focal, 50% 50%);
-  }
-  .media__poster {
-    z-index: 1;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-  }
-  .media__poster img {
-    object-fit: cover;
-    object-position: var(--focal, 50% 50%);
-  }
-
-  /* The pause / play control for every moving film (WCAG 2.2.2): a 44px hit
-     area around a 28px glass circle. The tint is .5 (not .3) so the white
-     icon keeps 3:1 over the brightest frame. Default place: bottom right. */
-  .film-toggle {
-    position: absolute;
-    z-index: 3;
-    right: 16px;
-    bottom: 16px;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: transparent;
-    color: #ffffff;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .film-toggle::before {
-    content: "";
-    position: absolute;
-    inset: 8px;
-    z-index: -1;
-    border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    background-color: rgba(7, 22, 48, 0.5);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    transition: background-color 0.4s var(--ease-expo), border-color 0.4s var(--ease-expo);
-  }
-  .film-toggle svg {
-    width: 10px;
-    height: 10px;
-    flex: none;
-  }
-  .film-toggle:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
-    /* A dark halo under the white ring, so it shows over bright frames too. */
-    box-shadow: 0 0 0 6px rgba(4, 11, 24, 0.55);
-  }
-  @media (hover: hover) {
-    .film-toggle:hover::before {
-      background-color: rgba(7, 22, 48, 0.7);
-      border-color: #ffffff;
-    }
-  }
-  @media (min-width: 1024px) {
-    .film-toggle { right: 24px; bottom: 24px; }
-  }
-  .film-toggle--bl { right: auto; left: 16px; }
-  .film-toggle--tr { bottom: auto; top: 16px; }
-  @media (min-width: 1024px) {
-    .film-toggle--bl { left: 24px; }
-    .film-toggle--tr { top: 24px; }
-  }
-  /* Rendered in a row outside the media (the hero's strip). */
-  .film-toggle--external {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    top: auto;
-    left: auto;
-  }
-
-  /* The honesty tag on media: "(Representative image)" on stock pictures and
-     films, "(Illustrative drawing)" on drawings. Caps, top right. The glass
-     chip keeps white text at 5.5:1 or more even over a white sky; use
-     .media-tag--plain over navy drawings, as the spec draws it. */
-  .media-tag {
-    position: absolute;
-    z-index: 3;
-    top: 16px;
-    right: 16px;
-    max-width: calc(100% - 32px);
-    padding: 0.5rem 0.75rem;
-    border-radius: 9999px;
-    background-color: rgba(4, 11, 24, 0.6);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font-family: var(--font-text), system-ui, sans-serif;
-    font-weight: 600;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    text-align: right;
-    color: #ffffff;
-    pointer-events: none;
-  }
-  @media (min-width: 1024px) {
-    .media-tag { top: 24px; right: 24px; max-width: calc(100% - 48px); }
-  }
-  .media-tag--plain {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    color: rgba(255, 255, 255, 0.7);
-  }
-  .media-tag--tl { right: auto; left: 16px; text-align: left; }
-  @media (min-width: 1024px) {
-    .media-tag--tl { left: 24px; }
-  }
 }
 
 /* =============================================================================
    States and motion (outside the layers: always emitted, and they win over
    utilities, since they describe state).
    ========================================================================== */
-
-/* Film hand-off: the poster fades once real frames are showing. data-state is
-   "poster" (default and after errors or a refused play) or "live". */
-.media[data-state="live"] .media__poster { opacity: 0; }
-/* display:inline-flex would otherwise defeat the hidden attribute. */
-.film-toggle[hidden],
-.media-tag[hidden] { display: none; }
 
 /* Lenis smooth scroll */
 html.lenis, html.lenis body { height: auto; }
@@ -718,9 +533,6 @@ html.lenis, html.lenis body { height: auto; }
 .acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
 .acc[data-open="true"] { grid-template-rows: 1fr; }
 .acc > div { overflow: hidden; }
-
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Opening sequence: pure CSS, so it plays from the first paint. The drawing is
    uncovered from the bottom up, the title rises line by line, then the rest. */
@@ -771,40 +583,14 @@ svg .w { fill: #9cbcff; opacity: 0; }
 }
 @keyframes window-glow { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
 
-/* Placeholder drawings stay alive, like a film on a loop: a slow drift, and a
-   soft band of light that crosses the sheet now and then. Transform-only, so
-   it runs on the compositor; switched off for reduced motion. */
-.sweep { pointer-events: none; overflow: hidden; }
-.sweep::after {
-  content: ""; position: absolute; inset: -20% -60%;
-  background: linear-gradient(100deg, transparent 42%, rgba(156, 188, 255, 0.09) 50%, transparent 58%);
-  transform: translateX(-60%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ambient { animation: ambient-drift 26s ease-in-out infinite alternate; will-change: transform; }
-  .sweep::after { animation: sweep 11s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
-}
-@keyframes ambient-drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); } }
-@keyframes sweep { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+/* The hero's scroll cue: a short white bar running down a hairline. */
 @keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
 
-/* Loops cost nothing when nobody can see them. Pause every CSS animation
-   inside (or on) an element that is:
-   - out of view: [data-inview="false"], set by the placeholder's own
-     IntersectionObserver (leave the attribute off, or "true", to run);
-   - covered by the next scene: .is-covered (the sticky hero, once the firm
-     section covers it) or [data-covered="true"] (stacked service plates).
-   Remove the class / attribute and the loops resume where they stopped. */
-[data-inview="false"],
-[data-inview="false"] *,
-[data-inview="false"] *::before,
-[data-inview="false"] *::after,
-[data-inview="false"]::before,
-[data-inview="false"]::after,
-.is-covered,
-.is-covered *,
-.is-covered *::before,
-.is-covered *::after,
+/* Loops cost nothing when nobody can see them. Every CSS animation inside a
+   scene that another scene covers ([data-covered="true"]: the sticky heroes,
+   the stacked service plates, the arch's side cards) holds still until it is
+   uncovered. Drawings also pause themselves off screen (Media.module.css),
+   and films are paused by lib/filmRegistry. */
 [data-covered="true"] *,
 [data-covered="true"] *::before,
 [data-covered="true"] *::after {

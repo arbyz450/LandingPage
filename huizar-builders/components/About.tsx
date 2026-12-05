@@ -2,7 +2,6 @@
 import { useRef } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
-import { revealFocusable } from "./motion/revealFocusable";
 import { about } from "@/content/site";
 import Lines from "./motion/Lines";
 import Media, { mediaTag, resolveMedia } from "./media/Media";
@@ -26,11 +25,7 @@ export default function About() {
 
   useDeferredGSAP(() => {
     const mm = gsap.matchMedia(root.current!);
-    mm.add(MOTION, () => {
-      reveals(root.current!);
-      // The link fades with opacity only, so it stays in the tab order.
-      return revealFocusable(root.current!);
-    });
+    mm.add(MOTION, () => reveals(root.current!));
   }, root);
 
   return (
@@ -73,7 +68,7 @@ export default function About() {
             ))}
           </div>
           <a
-            data-fade-focus
+            data-fade
             data-delay="0.2"
             href="#process"
             onClick={(e) => { e.preventDefault(); scrollToId("#process"); }}

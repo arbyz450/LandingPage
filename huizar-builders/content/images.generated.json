@@ -69,6 +69,10 @@
   },
   "/media/hero.mp4": {},
   "/media/hero.portrait.mp4": {},
+  "/media/hero.portrait.poster.jpg": {
+    "w": 720,
+    "h": 1280
+  },
   "/media/process.mp4": {},
   "/media/service-headquarters.mp4": {},
   "/media/service-office-buildings.mp4": {},

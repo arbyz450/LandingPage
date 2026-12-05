@@ -10,7 +10,7 @@ import Faq from "@/components/Faq";
 import Inquiry from "@/components/Inquiry";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { faqTitle, faqs, site } from "@/content/site";
+import { faqMedia, faqTitle, faqs, site } from "@/content/site";
 import { organizationJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: site.seo.title, description: site.seo.description, path: "/" });
@@ -21,7 +21,7 @@ export default function Home() {
       <JsonLd data={organizationJsonLd()} />
       <Navbar />
       {/* The page content sits above the footer, which is revealed beneath it. */}
-      <div data-curtain className="relative z-10 bg-white shadow-[0_40px_80px_rgba(4,11,24,0.45)]">
+      <div data-curtain className="relative z-10 bg-white shadow-curtain">
         <main>
           {/* The hero holds still while the firm's introduction slides up over it. */}
           <div className="relative">
@@ -33,10 +33,11 @@ export default function Home() {
           <Work />
           <Statement />
           <Process />
-          <Faq items={faqs} title={faqTitle} />
+          <Faq items={faqs} title={faqTitle} media={faqMedia} />
           <Inquiry />
         </main>
-        <span data-curtain-end aria-hidden="true" className="block h-3 bg-white" />
+        {/* Mist, where the inquiry's wash ends, so no white seam shows above the footer. */}
+        <span data-curtain-end aria-hidden="true" className="block h-3 bg-mist" />
       </div>
       <Footer />
     </>

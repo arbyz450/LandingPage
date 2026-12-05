@@ -6,6 +6,7 @@ import { reveals } from "@/lib/reveal";
 import { resolveMedia, tagFor } from "@/lib/media";
 import { expertiseIntro, services, type Drawing } from "@/content/site";
 import Lines, { titleLines } from "./motion/Lines";
+import { revealFocusable } from "./motion/revealFocusable";
 import Media from "./media/Media";
 import { Tag } from "./media/parts";
 
@@ -40,7 +41,10 @@ export default function Expertise() {
   useDeferredGSAP(() => {
     const el = root.current!;
     const mm = gsap.matchMedia(el);
-    mm.add(MOTION, () => reveals(el));
+    mm.add(MOTION, () => {
+      reveals(el);
+      return revealFocusable(el);
+    });
 
     // The stack. Covering is state as well as motion: a covered plate pauses
     // its film (data-covered) even with reduced motion, where the plates
@@ -49,7 +53,7 @@ export default function Expertise() {
       if (!ctx.conditions?.large) return;
       const motion = !!ctx.conditions.motion;
       const scenes = gsap.utils.toArray<HTMLElement>("[data-scene]", el);
-      scenes.slice(0, -1).forEach((scene, i) => {
+      const covers = scenes.slice(0, -1).map((scene, i) => {
         let covered = false;
         const cover = (on: boolean) => {
           if (on === covered) return;
@@ -65,16 +69,36 @@ export default function Expertise() {
           onLeave: () => cover(true),
           onLeaveBack: () => cover(false),
         };
-        if (motion) {
-          gsap
-            .timeline({ defaults: { ease: "none" }, scrollTrigger: { ...trigger, scrub: true } })
-            .to(scene, { scale: 0.94, transformOrigin: "50% 0%" }, 0)
-            .to(scene.querySelector("[data-scene-dim]"), { opacity: 0.7 }, 0);
-        } else {
-          ScrollTrigger.create(trigger);
-        }
+        if (!motion) return ScrollTrigger.create(trigger);
+        return gsap
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { ...trigger, scrub: true } })
+          .to(scene, { scale: 0.94, transformOrigin: "50% 0%" }, 0)
+          .to(scene.querySelector("[data-scene-dim]"), { opacity: 0.7 }, 0).scrollTrigger!;
       });
-      return () => scenes.forEach((s) => s.removeAttribute("data-covered"));
+
+      // Focus is never left under the next plate (WCAG 2.4.11). Once the
+      // browser has scrolled the focused control into view (next frame), if
+      // the next plate still lies over it, scroll back to where its plate is
+      // whole: the point at which the next plate is about to enter.
+      const onFocus = (e: FocusEvent) => {
+        const target = e.target as HTMLElement;
+        const scene = target.closest<HTMLElement>("[data-scene]");
+        const i = scene ? scenes.indexOf(scene) : -1;
+        const st = covers[i];
+        if (!st) return;
+        requestAnimationFrame(() => {
+          if (document.activeElement !== target) return;
+          if (scenes[i + 1].getBoundingClientRect().top >= target.getBoundingClientRect().bottom) return;
+          const lenis = (window as Window & { __lenis?: { scrollTo: (y: number, o?: { immediate?: boolean; force?: boolean }) => void } }).__lenis;
+          if (lenis) lenis.scrollTo(st.start, { immediate: true, force: true });
+          else window.scrollTo(0, st.start);
+        });
+      };
+      el.addEventListener("focusin", onFocus);
+      return () => {
+        el.removeEventListener("focusin", onFocus);
+        scenes.forEach((s) => s.removeAttribute("data-covered"));
+      };
     });
   }, root);
 
@@ -82,12 +106,12 @@ export default function Expertise() {
     <section ref={root} id="expertise" aria-labelledby="expertise-title" className="relative bg-white pb-3">
       <header data-header="light" className="container-site pb-20 pt-28 text-center md:pt-40">
         <p data-fade className="label text-ink-3">({expertiseIntro.label})</p>
-        <h2 id="expertise-title" data-lines className="title mt-8 text-display-xl text-navy-900">
+        <h2 id="expertise-title" data-lines className="title mt-8 text-balance text-display-xl text-navy-900">
           <Lines lines={expertiseIntro.lines} />
         </h2>
         <span data-rule aria-hidden="true" className="hair" />
-        <p data-fade className="lead mx-auto max-w-[36rem] text-ink-2">{expertiseIntro.body}</p>
-        <Link data-fade data-delay="0.15" href="/services" className="btn btn-satin mt-9">
+        <p data-fade className="lead mx-auto max-w-[36rem] text-balance text-ink-2">{expertiseIntro.body}</p>
+        <Link data-fade-focus data-delay="0.15" href="/services" className="btn btn-satin mt-9">
           All services
         </Link>
       </header>
@@ -108,13 +132,13 @@ export default function Expertise() {
             >
               <div className="flex h-full flex-col lg:grid lg:grid-cols-12">
                 <div className="relative flex flex-1 flex-col justify-between gap-10 p-6 pb-8 md:p-10 lg:col-span-5 lg:p-12 lg:pt-28">
-                  <p data-fade className="label text-azure-light">({num(i)}) {s.kicker}</p>
+                  <p data-fade className="label leading-[1.4] text-azure-light">({num(i)}) {s.kicker}</p>
                   <div>
                     <h3 id={`svc-${s.slug}`} data-lines className="title text-display-lg">
                       <Lines lines={titleLines(s.name)} />
                     </h3>
                     <p data-fade data-delay="0.15" className="body mt-6 max-w-[28rem]">{s.summary}</p>
-                    <Link data-fade data-delay="0.3" href={`/services/${s.slug}`} className="btn btn-ice mt-8">
+                    <Link data-fade-focus data-delay="0.3" href={`/services/${s.slug}`} className="btn btn-ice mt-8">
                       Explore<span className="sr-only"> {s.name}</span>
                     </Link>
                   </div>
@@ -172,7 +196,7 @@ export default function Expertise() {
               <li key={s.slug} className="relative">
                 <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-navy-900/15" />
                 <Link href={`/services/${s.slug}`} className="group grid gap-4 py-10 md:grid-cols-12 md:items-baseline md:gap-x-10">
-                  <div className="label text-ink-3 md:col-span-3">({num(featured.length + i)}) {s.kicker}</div>
+                  <div className="label leading-[1.4] text-ink-3 md:col-span-3">({num(featured.length + i)}) {s.kicker}</div>
                   <div className="md:col-span-9">
                     <div className="flex items-center justify-between gap-6">
                       <h3 className="title text-display-md text-navy-900 transition-colors duration-500 ease-expo group-hover:text-cobalt group-focus-visible:text-cobalt">
@@ -192,8 +216,10 @@ export default function Expertise() {
             ))}
             <li className="relative">
               <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-navy-900/15" />
-              <Link href="/services" className="link-caps mt-8">
-                All services <span aria-hidden="true">→</span>
+              <Link href="/services" className="link-caps group mt-8">
+                All services
+                {/* An inline-block inside the flex item: the underline runs under the words only. */}
+                <span aria-hidden="true"><span className="inline-block transition-transform duration-500 ease-expo group-hover:translate-x-1">→</span></span>
               </Link>
             </li>
           </ul>

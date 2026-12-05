@@ -1,0 +1,45 @@
+/* Inner-page hero (ServiceHero, the 404 plate): the layers between the picture
+   and the text. Text never competes with a photograph: it sits only where
+   these layers are navy enough for AA against the brightest possible pixel
+   (worked out for a pure white sky behind each piece of text):
+   - breadcrumbs (white caps, 12px): top + left + veil >= .58 navy, 4.9:1 or more
+   - label (azure-light, 14px):      bottom + left + veil >= .77, 5.0:1 or more
+   - H1 (white, large):              bottom + veil >= .53, 4.0:1 or more (3:1 needed)
+   - strip (white/70 caps):          bottom >= .9, 8:1 or more
+   All end in deep navy, never black, and ignore the pointer. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A quiet blue-hour veil over the whole picture (photographs and films only). */
+.veil {
+  background-color: rgba(4, 11, 24, 0.25);
+}
+
+/* --scrim-hero-left at .94: denser than the home hero, since inner-page titles
+   run longer. Also used over the drawing. */
+.left {
+  background-image: linear-gradient(90deg, rgba(7, 22, 48, 0.94) 0%, rgba(7, 22, 48, 0.6) 40%, rgba(7, 22, 48, 0) 75%);
+}
+
+/* The Hermès bottom scrim, taller here: the title block can start just above
+   half height on short or narrow screens. */
+.bottom {
+  background-image: linear-gradient(180deg, rgba(4, 11, 24, 0) 30%, rgba(4, 11, 24, 0.75) 62%, rgba(4, 11, 24, 0.92) 100%);
+}
+
+/* Under the transparent header and the breadcrumbs, which wrap to two lines
+   on phones. */
+.top {
+  bottom: auto;
+  height: 16rem;
+  background-image: linear-gradient(180deg, rgba(4, 11, 24, 0.8) 0%, rgba(4, 11, 24, 0.65) 65%, rgba(4, 11, 24, 0) 100%);
+}
+@media (min-width: 768px) {
+  .top {
+    height: 13rem;
+  }
+}

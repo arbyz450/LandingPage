@@ -1,0 +1,212 @@
+/* "Who we serve": the satin band and the arch (components/Work.tsx).
+   Below 1024px the cards sit in a centred scroll-snap track; from 1024px the
+   same cards stand in an arch, each placed by its signed distance from the
+   active card (data-slot). Pictures are frameless and touch edge to edge. */
+
+.root {
+  /* The arch's base card width: 400px at 1440 wide (k = 1), held between
+     k = .72 (288px) and k = 1.15 (460px). Card height is 1.4 x this (5:7). */
+  --w: clamp(288px, 27.778vw, 460px);
+}
+
+/* The band's bottom edge runs behind the pictures, about half-way down. */
+.band {
+  padding-bottom: 200px;
+}
+
+/* ---------- Phones and tablets: a centred scroll-snap track ---------- */
+.track {
+  position: relative;
+  margin: -160px 8px 0; /* the plate inset */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.row {
+  display: flex;
+  width: max-content;
+  /* Half the track less half a card, so the first and last cards centre. */
+  padding-inline: calc(50% - min(34vw, 160px));
+}
+.card {
+  position: relative;
+  flex: none;
+  width: min(68vw, 320px);
+  aspect-ratio: 4 / 5;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.rise,
+.frame {
+  position: absolute;
+  inset: 0;
+}
+.frame {
+  overflow: hidden;
+  background-color: #071630;
+}
+/* The picture layer; from 1024px it is wider than the card so it can
+   counter-pan without showing an edge. */
+.pan {
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 768px) {
+  .track {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+}
+
+/* ---------- From 1024px: the arch ---------- */
+@media (min-width: 1024px) {
+  .band {
+    padding-bottom: calc(var(--w) * 0.75 + 60px);
+  }
+  .track {
+    margin-top: calc(var(--w) * -0.75);
+    height: calc(var(--w) * 1.4 + 80px);
+    overflow: hidden;
+    overflow: clip; /* never a scroll container, even for focus */
+    scroll-snap-type: none;
+    touch-action: pan-y; /* horizontal drags change the slide */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .row {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+  .card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--w);
+    height: calc(var(--w) * 1.4);
+    aspect-ratio: auto;
+    scroll-snap-align: none;
+    transform: translate(-50%, 0);
+  }
+  /* Neighbours touch: .78 x width centred .89 W out, .6 x width 1.58 W out. */
+  .card[data-slot="0"] {
+    z-index: 3;
+  }
+  .card[data-slot="1"] {
+    z-index: 2;
+    transform: translate(calc(-50% + var(--w) * 0.89), 24px) scale(0.78);
+  }
+  .card[data-slot="-1"] {
+    z-index: 2;
+    transform: translate(calc(-50% - var(--w) * 0.89), 24px) scale(0.78);
+  }
+  .card[data-slot="2"] {
+    z-index: 1;
+    transform: translate(calc(-50% + var(--w) * 1.58), 56px) scale(0.6);
+  }
+  .card[data-slot="-2"] {
+    z-index: 1;
+    transform: translate(calc(-50% - var(--w) * 1.58), 56px) scale(0.6);
+  }
+  .card[data-slot="out-r"],
+  .card[data-slot="out-l"] {
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card[data-slot="out-r"] {
+    transform: translate(calc(-50% + var(--w) * 2.1), 80px) scale(0.5);
+  }
+  .card[data-slot="out-l"] {
+    transform: translate(calc(-50% - var(--w) * 2.1), 80px) scale(0.5);
+  }
+  .pan {
+    left: -7%;
+    right: -7%;
+  }
+}
+
+/* Slide changes: every card glides to its new slot (.9s, ease-wipe). A card
+   that wraps round leaves on one side and comes back in on the other. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      transform 0.9s var(--ease-wipe),
+      opacity 0.9s var(--ease-wipe);
+  }
+  .card[data-phase="exit"] {
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+  }
+  .card[data-phase="enter"] {
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.1, 0.6, 0.35, 1);
+  }
+  .card[data-phase="jump"] {
+    transition: none;
+  }
+  /* The picture counter-pans inside its card and settles (two names per
+     direction, alternated, so the animation restarts on every change). */
+  .pan[data-pan="r0"] { animation: pan-r-0 0.9s ease-in-out both; }
+  .pan[data-pan="r1"] { animation: pan-r-1 0.9s ease-in-out both; }
+  .pan[data-pan="l0"] { animation: pan-l-0 0.9s ease-in-out both; }
+  .pan[data-pan="l1"] { animation: pan-l-1 0.9s ease-in-out both; }
+}
+@keyframes pan-r-0 { 0%, 100% { transform: none; } 45% { transform: translateX(6%); } }
+@keyframes pan-r-1 { 0%, 100% { transform: none; } 45% { transform: translateX(6%); } }
+@keyframes pan-l-0 { 0%, 100% { transform: none; } 45% { transform: translateX(-6%); } }
+@keyframes pan-l-1 { 0%, 100% { transform: none; } 45% { transform: translateX(-6%); } }
+
+/* The "(Representative image)" tag: shown on the active card only. A plain
+   wrapper (not positioned), so the tag places itself in the card. */
+.tag {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.tag[data-on="true"] {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.45s;
+}
+
+/* ---------- The live caption: every caption is in the HTML, stacked in one
+   cell (no layout shift); only the active one shows. ---------- */
+.captions {
+  display: grid;
+}
+.caption {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  /* Never a transition (the global reduced-motion rule would otherwise give
+     every property one), so the new caption's link can take focus at once. */
+  transition-property: none;
+}
+.caption[data-state="on"],
+.caption[data-state="in"] {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caption[data-state="in"] {
+    animation: caption-in 0.5s var(--ease-expo) 0.25s both;
+  }
+  .caption[data-state="out"] {
+    animation: caption-out 0.3s ease both;
+  }
+}
+@keyframes caption-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes caption-out {
+  from { visibility: visible; opacity: 1; transform: none; }
+  to { visibility: hidden; opacity: 0; transform: translateY(-8px); }
+}

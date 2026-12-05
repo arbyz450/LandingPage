@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
 import Lines from "./motion/Lines";
+import { revealFocusable } from "./motion/revealFocusable";
 import { recognition, statement, testimonials } from "@/content/site";
 
 /**
@@ -16,7 +17,10 @@ export default function Statement() {
   useDeferredGSAP(() => {
     const el = root.current!;
     const mm = gsap.matchMedia(el);
-    mm.add(MOTION, () => reveals(el));
+    mm.add(MOTION, () => {
+      reveals(el);
+      return revealFocusable(el);
+    });
   }, root);
 
   return (
@@ -25,14 +29,16 @@ export default function Statement() {
         <div className="container-site text-center">
           <span data-rule="y" aria-hidden="true" className="mx-auto block h-12 w-px origin-top bg-navy-900/25" />
           <figure className="mt-12">
-            <blockquote data-lines className="title mx-auto max-w-[64rem] text-display-lg text-navy-900">
+            <blockquote data-lines className="title mx-auto max-w-[64rem] text-balance text-display-lg text-navy-900">
               <Lines lines={statement.lines} />
             </blockquote>
             <span data-rule aria-hidden="true" className="hair" />
             <figcaption data-fade data-delay="0.4" className="label text-ink-3">({statement.attribution})</figcaption>
           </figure>
-          <a data-fade data-delay="0.4" href="#process" className="link-caps mt-6">
-            How we work <span aria-hidden="true">→</span>
+          <a data-fade-focus data-delay="0.4" href="#process" className="link-caps group mt-6">
+            How we work
+            {/* An inline-block inside the flex item: the underline runs under the words only. */}
+            <span aria-hidden="true"><span className="inline-block transition-transform duration-500 ease-expo group-hover:translate-x-1">→</span></span>
           </a>
         </div>
       </section>
@@ -63,7 +69,7 @@ function Testimonials() {
 
   return (
     <section aria-label="Client testimonials" className="border-t border-rule py-28">
-      <div data-fade className="container-site text-center">
+      <div data-fade-focus className="container-site text-center">
         <div className="grid" aria-live={many ? "polite" : undefined}>
           {testimonials.map((t, i) => (
             <figure

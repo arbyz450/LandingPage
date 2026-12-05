@@ -52,7 +52,7 @@ export default function Commitments() {
                   }`}
                 />
                 <div data-fade data-delay={(30 + beat) / 100} className={`mt-5 max-w-[17rem] ${odd ? "max-lg:ml-auto" : ""}`}>
-                  <p className="label text-navy-900">({p.label})</p>
+                  <p className="label leading-[1.4] text-navy-900">({p.label})</p>
                   <p className="small mt-3">{p.body}</p>
                 </div>
               </li>

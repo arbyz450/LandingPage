@@ -1,44 +1,97 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { inquiry, site } from "@/content/site";
 import { gsap, useDeferredGSAP, MOTION } from "@/lib/gsap";
 import { reveals } from "@/lib/reveal";
 import Lines from "./motion/Lines";
+import { revealFocusable } from "./motion/revealFocusable";
 
 type Status = "idle" | "sending" | "sent" | "error";
+type LenisLike = { scrollTo: (t: number, o?: object) => void };
 
+/** A select on the same underline as the inputs; the chevron is drawn by select.field. */
 function Select({ name, label, options, required, defaultValue = "" }: { name: string; label: string; options: string[]; required?: boolean; defaultValue?: string }) {
   return (
     <label className="block">
       <span className="field-label">{label}</span>
-      <span className="relative block">
-        <select name={name} required={required} defaultValue={defaultValue} className="field cursor-pointer appearance-none pr-8">
-          <option value="" disabled>Select</option>
-          {options.map((o) => (
-            <option key={o} value={o}>{o}</option>
-          ))}
-        </select>
-        <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 h-1.5 w-1.5 -translate-y-[70%] rotate-45 border-b border-r border-navy-900/60" />
-      </span>
+      {/* "Select" (no choice yet) reads as a placeholder, in ink-3 like the inputs' placeholders. */}
+      <select name={name} required={required} defaultValue={defaultValue} className="field [&:has(option[value='']:checked)]:text-ink-3">
+        <option value="" disabled>Select</option>
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
     </label>
   );
 }
 
-/** Qualified project inquiry: who, what, how large, how soon. */
+/**
+ * Qualified project inquiry: who, what, how large, how soon. Underline-only
+ * fields on a white-to-mist wash, a satin submit, and a satin "received" card.
+ * Validation is the browser's own (required, type=email); a field the browser
+ * rejects also gets aria-invalid, which turns its underline red, until fixed.
+ */
 export default function Inquiry({ defaultType = "" }: { defaultType?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const root = useRef<HTMLElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const sent = useRef<HTMLDivElement>(null);
 
   useDeferredGSAP(() => {
-    const mm = gsap.matchMedia(root.current!);
+    const el = root.current!;
+    const mm = gsap.matchMedia(el);
     mm.add(MOTION, () => {
-      reveals(root.current!);
-      gsap.from("form > *", {
-        y: 22, autoAlpha: 0, stagger: 0.04, duration: 1.2,
-        scrollTrigger: { trigger: "form", start: "top 80%" },
-      });
+      reveals(el);
+      const offs = [revealFocusable(el)];
+      const f = el.querySelector("form");
+      if (f) {
+        // Opacity only (never visibility), so every field stays in the tab order;
+        // focusing one shows them all at once.
+        const tween = gsap.from(Array.from(f.children), {
+          y: 22, opacity: 0, stagger: 0.04, duration: 1.2, ease: "expo.out",
+          scrollTrigger: { trigger: f, start: "top 80%" },
+        });
+        const show = () => {
+          tween.progress(1);
+        };
+        f.addEventListener("focusin", show);
+        offs.push(() => f.removeEventListener("focusin", show));
+      }
+      return () => offs.forEach((off) => off());
     });
   }, root);
+
+  // The browser's own validation fires "invalid" on each rejected field
+  // (it does not bubble, so listen in the capture phase).
+  useEffect(() => {
+    const f = form.current;
+    if (!f) return;
+    const mark = (e: Event) => (e.target as Element).setAttribute("aria-invalid", "true");
+    f.addEventListener("invalid", mark, true);
+    return () => f.removeEventListener("invalid", mark, true);
+  }, [status]);
+
+  // Once sent, the form gives way to the card: move focus (and, if needed, the
+  // view) to it, so keyboard and screen reader users land on the confirmation.
+  useEffect(() => {
+    if (status !== "sent") return;
+    const card = sent.current;
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    const r = card.getBoundingClientRect();
+    if (r.top < 96 || r.bottom > window.innerHeight) {
+      const top = Math.max(0, r.top + window.scrollY - 120);
+      const l = (window as unknown as { __lenis?: LenisLike }).__lenis;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (l) l.scrollTo(top, { duration: reduce ? 0 : 1.2 });
+      else window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [status]);
+
+  function clearInvalid(e: React.FormEvent<HTMLFormElement>) {
+    const t = e.target as HTMLInputElement;
+    if (t.getAttribute("aria-invalid") === "true" && t.validity?.valid) t.removeAttribute("aria-invalid");
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,28 +112,37 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
   const tel = site.phone.replace(/[^\d+]/g, "");
 
   return (
-    <section ref={root} id="inquire" data-header="light" aria-labelledby="inquire-title" className="section-y relative bg-white text-navy-900">
+    <section ref={root} id="inquire" data-header="light" aria-labelledby="inquire-title" className="wash section-y relative text-navy-900">
       <div className="container-site grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p data-fade className="label text-navy-900/60">({inquiry.label})</p>
+          <p data-fade className="label text-ink-3">({inquiry.label})</p>
           <h2 id="inquire-title" data-lines className="title mt-8 text-display-xl">
             <Lines lines={inquiry.lines} />
           </h2>
-          <p data-fade className="body-copy mt-10 max-w-md">{inquiry.body}</p>
-          <p data-fade className="label mt-6 max-w-md text-navy-900/60">({inquiry.note})</p>
+          <span data-rule data-delay="0.3" aria-hidden="true" className="hair-left" />
+          <p data-fade className="body max-w-[28rem]">{inquiry.body}</p>
+          <p data-fade className="label mt-6 max-w-[28rem] leading-[1.5] text-ink-3">({inquiry.note})</p>
 
           {(site.phone || site.email) && (
-            <dl className="mt-12 space-y-6 border-t border-navy-900/15 pt-8">
+            <dl data-fade-focus className="mt-12 space-y-6 border-t border-rule pt-8">
               {site.phone && (
                 <div>
-                  <dt className="tiny text-navy-900/60">Telephone</dt>
-                  <dd className="mt-2 font-serif text-2xl"><a href={`tel:${tel}`} className="hover:text-cobalt">{site.phone}</a></dd>
+                  <dt className="caps text-ink-3">Telephone</dt>
+                  <dd className="mt-1">
+                    <a href={`tel:${tel}`} className="inline-flex min-h-[44px] items-center font-display text-2xl text-navy-900 transition-colors duration-500 ease-expo hover:text-cobalt">
+                      {site.phone}
+                    </a>
+                  </dd>
                 </div>
               )}
               {site.email && (
                 <div>
-                  <dt className="tiny text-navy-900/60">Email</dt>
-                  <dd className="mt-2 font-serif text-2xl"><a href={`mailto:${site.email}`} className="hover:text-cobalt">{site.email}</a></dd>
+                  <dt className="caps text-ink-3">Email</dt>
+                  <dd className="mt-1">
+                    <a href={`mailto:${site.email}`} className="inline-flex min-h-[44px] items-center font-display text-2xl text-navy-900 transition-colors duration-500 ease-expo [overflow-wrap:anywhere] hover:text-cobalt">
+                      {site.email}
+                    </a>
+                  </dd>
                 </div>
               )}
             </dl>
@@ -89,13 +151,14 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
 
         <div className="lg:col-span-6 lg:col-start-7">
           {status === "sent" ? (
-            <div className="rounded-2xl bg-[linear-gradient(160deg,#0c2147_0%,#071630_100%)] p-10 text-white md:p-14" role="status">
-              <p className="label text-azure-light">(Received)</p>
-              <p className="title mt-6 text-display-md">Thank <em className="italic">you.</em></p>
-              <p className="mt-6 leading-relaxed text-white/80">{inquiry.thanks}</p>
+            // Not a control: it takes focus once (above), without a ring.
+            <div ref={sent} tabIndex={-1} role="status" className="band rounded-plate p-10 outline-none md:p-14 lg:mt-16">
+              <p className="label text-white/85">(Received)</p>
+              <p className="title mt-6 text-display-md text-white">Thank <em className="italic">you.</em></p>
+              <p className="body mt-6 text-white/85">{inquiry.thanks}</p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:pt-16">
+            <form ref={form} onSubmit={submit} onInput={clearInvalid} onChange={clearInvalid} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:pt-16">
               {/* Honeypot: hidden from people, filled in by bots. */}
               <input type="text" name="nickname" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
@@ -128,15 +191,15 @@ export default function Inquiry({ defaultType = "" }: { defaultType?: string }) 
 
               <label className="block sm:col-span-2">
                 <span className="field-label">About the project</span>
-                <textarea name="message" rows={4} className="field resize-none" placeholder="Building or floors, program, design team, anything we should know" />
+                <textarea name="message" rows={4} className="field" placeholder="Building or floors, program, design team, anything we should know" />
               </label>
 
               <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-                <button type="submit" disabled={status === "sending"} className="pill-dark !px-9 disabled:opacity-60">
+                <button type="submit" disabled={status === "sending"} className="btn btn-satin btn-lg">
                   {status === "sending" ? "Sending…" : inquiry.cta}
                 </button>
                 {status === "error" && (
-                  <p className="text-sm text-red-700" role="alert">
+                  <p className="small text-[#b42318]" role="alert">
                     Something went wrong. Please try again{site.phone ? ` or call ${site.phone}` : ""}.
                   </p>
                 )}

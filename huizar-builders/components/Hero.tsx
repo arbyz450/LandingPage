@@ -46,6 +46,9 @@ export default function Hero() {
   // section covers it: bring the hero back into view first, so the focused
   // control is never hidden (WCAG 2.4.11).
   const onFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    // The plate itself taking focus is "back to top" (scrollToId("#top")),
+    // which is already gliding there: not a control hidden under the cover.
+    if (e.target === e.currentTarget) return;
     const el = root.current;
     const next = el?.nextElementSibling;
     if (!el || !next) return;
@@ -121,7 +124,14 @@ export default function Hero() {
                   video={hero.video}
                   alt={hero.imageAlt}
                   priority
-                  sizes="100vw"
+                  // The poster covers the plate (16:9, cropped): on a screen
+                  // wider than that it spans the width; on a squarer desktop
+                  // it spans the height, so it is wider than the screen. Sized
+                  // for that, the browser picks a file large enough for the
+                  // poster, not the film's first frame, to count as the page's
+                  // largest paint. Phones and tablets keep 100vw, and the
+                  // phone's portrait poster with it.
+                  sizes="(max-width: 1023px) 100vw, (min-aspect-ratio: 16/9) 100vw, calc((100vh - 24px) * 16 / 9)"
                   focal="56% 50%"
                   toggle="external"
                   className="absolute inset-0"
@@ -179,9 +189,10 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* The strip: what the firm builds; the picture's tag; a scroll cue;
-              and the film's pause control (a fixed 44px slot, so nothing moves
-              when the control arrives). */}
+          {/* The strip: what the firm builds; the picture's tag; a scroll cue
+              (two passes as the strip arrives, then still: no loop runs past
+              five seconds, WCAG 2.2.2); and the film's pause control (a fixed
+              44px slot, so nothing moves when the control arrives). */}
           <div
             data-hero-fade
             style={{ ["--i" as string]: 4 }}
@@ -194,7 +205,7 @@ export default function Hero() {
                 <p aria-hidden="true" className="caps hidden items-center gap-3 text-white/70 sm:flex">
                   Scroll
                   <span className="relative block h-7 w-px overflow-hidden bg-white/20">
-                    <span className="absolute inset-x-0 top-0 h-3 animate-[scrollcue_2s_ease-in-out_infinite] bg-white" />
+                    <span className="absolute inset-x-0 top-0 h-3 animate-[scrollcue_2s_ease-in-out_1s_2_backwards] bg-white" />
                   </span>
                 </p>
                 {film && <span data-film-toggle-slot className="flex h-11 w-11 flex-none items-center justify-center" />}

@@ -4,9 +4,10 @@
   "scripts": {
     "predev": "node scripts/scan-images.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/scan-images.mjs",
+    "prebuild": "node scripts/scan-images.mjs && node scripts/check-launch.mjs",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check-launch": "node scripts/check-launch.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

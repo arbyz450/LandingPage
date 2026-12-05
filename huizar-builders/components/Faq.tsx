@@ -134,7 +134,14 @@ export default function Faq({ items, title, id = "faq", media }: Props) {
                       </span>
                     </button>
                   </h3>
-                  <div id={`${base}-a${i}`} role="region" aria-labelledby={`${base}-q${i}`} className="acc" data-open={isOpen}>
+                  {/* A region (named by its question) only while open, so closed
+                      answers do not crowd the page's landmarks. */}
+                  <div
+                    id={`${base}-a${i}`}
+                    {...(isOpen ? { role: "region", "aria-labelledby": `${base}-q${i}` } : {})}
+                    className="acc"
+                    data-open={isOpen}
+                  >
                     {/* Closed: hidden once the panel has folded (.6s), so it is
                         skipped by screen readers but stays in the page source. */}
                     <div className={isOpen ? "visible" : "invisible transition-[visibility] duration-0 delay-[600ms]"}>

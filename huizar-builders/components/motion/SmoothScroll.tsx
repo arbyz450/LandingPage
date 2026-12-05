@@ -34,13 +34,31 @@ export default function SmoothScroll() {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     if (reduce || coarse) return;
 
+    // In-page links glide through their own handlers (scrollToId in
+    // Navbar.tsx), so Lenis does not handle anchors itself.
     const lenis = new Lenis({
       duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      anchors: { offset: 0 },
       syncTouch: false,
     });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+
+    // A glide still under way must not carry over to the next page (Lenis
+    // would keep easing toward its old target after the router has scrolled
+    // the new page to its top). Any link followed in this tab stops it first:
+    // this is Lenis's stopInertiaOnNavigate, but in the capture phase, so it
+    // runs before the link's own handler, which may then start a glide of its
+    // own (the footer's "/#inquire" when the form is on this page). Back and
+    // Forward stop it too, before the router restores the position.
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement) || (a.target && a.target !== "_self")) return;
+      if (new URL(a.href, location.href).origin === location.origin) lenis.reset();
+    };
+    const onPop = () => lenis.reset();
+    window.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onPop, true);
 
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
@@ -49,6 +67,8 @@ export default function SmoothScroll() {
 
     return () => {
       gsap.ticker.remove(raf);
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPop, true);
       lenis.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };

@@ -36,14 +36,17 @@ export default function About() {
         {/* Five columns and a size that keeps each of the three lines whole on
             wide screens ("to the executive floor." is 12.7em); narrower, each
             line wraps in balance rather than leaving one word behind. */}
-        <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-end lg:pb-10">
+        <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-10 lg:self-end lg:pb-10 xl:mt-0">
           <h2 id="about-title" data-lines className="title text-balance text-[clamp(2rem,2.7vw,2.5rem)] leading-[1] tracking-[-0.01em] text-navy-900">
             <Lines lines={about.lines} />
           </h2>
           <span data-rule data-delay="0.3" aria-hidden="true" className="hair-left mb-0" />
         </div>
 
-        <figure className="mt-4 lg:col-span-4 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:pt-24">
+        {/* From 1280px: three columns, the figure between the title and the
+            copy. From 1024px to 1279px it sits under the title, so the copy
+            keeps a reading measure (about 45 characters, never a ribbon). */}
+        <figure className="mt-4 lg:col-span-5 lg:col-start-1 lg:row-start-3 lg:mt-4 xl:col-span-3 xl:col-start-6 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:pt-24">
           {/* Frameless: no radius or shadow. The pause control sits outside the
               settling layer, so the zoom never pushes it out of the frame. */}
           <div data-strip className="relative aspect-[4/5] overflow-hidden bg-navy-900">
@@ -51,7 +54,7 @@ export default function About() {
               <Media
                 {...slot}
                 focal="50% 35%"
-                sizes="(min-width: 1024px) 26vw, 100vw"
+                sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 36vw, 100vw"
                 toggle="external"
                 className="absolute inset-0"
               />
@@ -61,7 +64,7 @@ export default function About() {
           {caption && <figcaption className="caps mt-4 leading-[1.4] text-ink-3">{caption}</figcaption>}
         </figure>
 
-        <div className="mt-4 lg:col-span-3 lg:col-start-10 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="mt-4 lg:col-span-6 lg:col-start-7 lg:row-span-3 lg:row-start-1 lg:mt-0 xl:col-span-4 xl:col-start-9 xl:row-span-2">
           <div className="space-y-5">
             {about.paragraphs.map((p, i) => (
               <p key={i} data-fade data-delay={0.1 * i} className="body">{p}</p>

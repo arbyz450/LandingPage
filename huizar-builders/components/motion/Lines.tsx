@@ -24,7 +24,9 @@ export default function Lines({ lines, offset = 0 }: { lines: string[]; offset?:
       {lines.map((l, i) => (
         <Fragment key={i}>
           <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-            <span data-line className="block will-change-transform" style={{ ["--i" as string]: offset + i }}>
+            {/* A line that has to wrap breaks into even halves, not a long
+                line and a word left over. */}
+            <span data-line className="block will-change-transform [text-wrap:balance]" style={{ ["--i" as string]: offset + i }}>
               {withItalics(l)}
             </span>
           </span>
@@ -38,10 +40,12 @@ export default function Lines({ lines, offset = 0 }: { lines: string[]; offset?:
 /**
  * Breaks a name into title lines with the last part in italic:
  * "Office Renovation & Repositioning" -> ["Office Renovation &", "*Repositioning*"].
+ * The "&" is tied to the word before it by a no-break space, so a first line
+ * that wraps never leaves it on a line of its own.
  */
 export function titleLines(name: string): string[] {
   const amp = name.indexOf(" & ");
-  if (amp > 0) return [name.slice(0, amp + 2), `*${name.slice(amp + 3)}*`];
+  if (amp > 0) return [`${name.slice(0, amp)}\u00a0&`, `*${name.slice(amp + 3)}*`];
   const words = name.split(" ");
   if (words.length === 1) return [`*${name}*`];
   return [words.slice(0, -1).join(" "), `*${words[words.length - 1]}*`];

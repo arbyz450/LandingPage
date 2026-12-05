@@ -48,8 +48,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-US" className={`${display.variable} ${text.variable}`}>
       <body>
-        {/* Without scripts, show the footer straight away. */}
-        <noscript><style>{`[data-footer]{visibility:visible!important}`}</style></noscript>
+        {/* For keyboard users: past the bar to the page's own content (each
+            page's <main id="content">). Hidden until it takes focus; above the
+            bar (z 67) when it does. */}
+        <a
+          href="#content"
+          className="caps sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:inline-flex focus:min-h-[44px] focus:items-center focus:bg-white focus:px-5 focus:text-navy-900"
+        >
+          Skip to content
+        </a>
+        {/* Without scripts, show the footer straight away (it is held at
+            opacity 0, or hidden, until the curtain's end nears). */}
+        <noscript><style>{`[data-footer]{opacity:1!important;visibility:visible!important}`}</style></noscript>
         <SmoothScroll />
         {children}
       </body>

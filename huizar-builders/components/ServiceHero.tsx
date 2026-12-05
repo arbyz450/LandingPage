@@ -64,6 +64,9 @@ export default function ServiceHero({ kicker, title, crumbs, note = site.service
   // the next section covers it: bring the plate back into view first, so the
   // focused control is never hidden (WCAG 2.4.11).
   const onFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    // The plate itself taking focus is a scroll already under way (as on the
+    // home hero), not a control hidden under the cover.
+    if (e.target === e.currentTarget) return;
     const el = root.current;
     const next = el?.nextElementSibling;
     if (!el || !next) return;
@@ -158,7 +161,7 @@ export default function ServiceHero({ kicker, title, crumbs, note = site.service
                 where the sky behind them is at its brightest. Links are
                 underlined; the current page is not. */}
             <ol className="caps flex flex-wrap items-center gap-x-3 text-white [--link-hover:#ffffff]">
-              <li><Link href="/" className="link-caps">Home</Link></li>
+              <li><Link href="/" className="link-caps min-w-[44px] justify-center">Home</Link></li>
               {crumbs.map((c) => (
                 <Fragment key={c.name}>
                   <li aria-hidden="true" className="text-white/50">/</li>

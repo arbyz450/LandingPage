@@ -69,7 +69,7 @@ export const hero = {
   image: "/images/hero.jpg",
   /** A short silent film; plays on its own like a moving photograph. Shown once the file and imageAlt exist. */
   video: "/media/hero.mp4",
-  imageAlt: "Glass office tower against a deep blue evening sky, seen from below",
+  imageAlt: "Glass high-rise against a deep blue evening sky, seen from below",
 };
 
 /** The firm in brief, under the hero. */
@@ -84,7 +84,7 @@ export const about = {
   image: "/images/studio.jpg",
   video: "/media/studio.mp4",
   // PLACEHOLDER stock film (content/credits.ts). Replace with the firm's own work.
-  imageAlt: "Corner of a blue glass office tower at dusk, seen from below",
+  imageAlt: "Corner of a blue glass tower at dusk, seen from below",
   /** Shown under the picture. */
   photoCaption: "",
   drawing: "section" as const,
@@ -178,7 +178,7 @@ export const services: Service[] = [
     video: "/media/service-office-buildings.mp4",
     imageAlt: "Aerial view of a construction site with tower cranes, new buildings rising at dusk",
     detailImage: "/images/service-office-buildings-detail.jpg",
-    detailImageAlt: "Crane silhouetted against a clear dusk sky",
+    detailImageAlt: "Mobile crane silhouetted against a clear dusk sky",
     updated: "2026-12-04",
   },
   {
@@ -216,9 +216,9 @@ export const services: Service[] = [
     // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-headquarters.jpg",
     video: "/media/service-headquarters.mp4",
-    imageAlt: "Blue glass office tower under a grey sky, seen from the street",
+    imageAlt: "Blue glass tower under a grey sky, seen from the street",
     detailImage: "/images/service-headquarters-detail.jpg",
-    detailImageAlt: "Glass curtain wall of an office building rising into a blue sky",
+    detailImageAlt: "Glass curtain walls of office buildings, lit from inside, rising into a blue evening sky",
     updated: "2026-12-04",
   },
   {
@@ -255,7 +255,7 @@ export const services: Service[] = [
     caption: "Typical floor plate, executive suite and open office around the core",
     // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-interiors.jpg",
-    imageAlt: "Contemporary foyer with a glass-balustraded staircase, white columns and a curved, softly lit ceiling",
+    imageAlt: "Contemporary foyer with a glass-balustraded staircase, pale stone columns and a curved, softly lit ceiling",
     detailImage: "/images/service-interiors-detail.jpg",
     detailImageAlt: "Glass atrium roof on a steel frame, seen from below",
     updated: "2026-12-04",
@@ -295,7 +295,7 @@ export const services: Service[] = [
     // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-repositioning.jpg",
     video: "/media/service-repositioning.mp4",
-    imageAlt: "Dark glass office tower under an overcast sky, seen from below",
+    imageAlt: "Dark glass tower under an overcast sky, seen from below",
     updated: "2026-12-04",
   },
   {
@@ -333,7 +333,7 @@ export const services: Service[] = [
     // PLACEHOLDER stock media (content/credits.ts). Replace with the firm's own work.
     image: "/images/service-preconstruction.jpg",
     video: "/media/service-preconstruction.mp4",
-    imageAlt: "Hands pointing to details on a set of architectural blueprints",
+    imageAlt: "A hand pointing to a floor plan on a set of architectural drawings",
     updated: "2026-12-04",
   },
 ];
@@ -355,7 +355,7 @@ export const servicesHub: {
   title: "Office construction services",
   // PLACEHOLDER stock photograph (content/credits.ts).
   image: "/images/services.jpg",
-  imageAlt: "Downtown Los Angeles office towers seen from below against a pale sky",
+  imageAlt: "Downtown Los Angeles office towers seen from below against a blue sky with thin cloud",
   body: `Five ways we serve the owners, developers and occupiers of office buildings across ${AREA}. Each page sets out the scope of the work and how it is delivered.`,
 };
 
@@ -373,7 +373,7 @@ export const audiences: { key: string; label: string; title: string; text: strin
   {
     key: "owners",
     image: "/images/audience-owners.jpg",
-    imageAlt: "New glass office building on a waterfront, with tower cranes and a building under construction beside it",
+    imageAlt: "New glass tower on a river waterfront, with tower cranes and a building under construction beside it",
     label: "Owners & developers",
     title: "New Class A buildings",
     text: "Ground-up office buildings delivered as core and shell or build-to-suit, priced from the first drawings and planned around the tenants they are meant to attract.",
@@ -395,7 +395,7 @@ export const audiences: { key: string; label: string; title: string; text: strin
   {
     key: "asset-managers",
     image: "/images/audience-asset-managers.jpg",
-    imageAlt: "Glass skywalk between office buildings, with a sculpted figure inside, against a blue sky",
+    imageAlt: "Glass skywalk between two glass office towers, seen from below against a clear, pale blue sky",
     label: "Asset & property managers",
     title: "Repositioned buildings",
     text: "Lobbies, amenity floors, spec suites and systems upgrades that raise an existing building’s standing, phased so tenants and visitors are kept clear of the work.",
@@ -484,8 +484,8 @@ export const faqs = [
   { q: "Do you work in occupied buildings?", a: "Yes, with planning. Work in an occupied building is coordinated with building management and follows the building’s rules: after-hours scheduling for noisy work, protected routes for materials and advance notice to neighboring tenants." },
   { q: "How are costs reported?", a: "Budgets are prepared line by line and shared with the owner, with open-book terms set out in each contract. Costs, commitments and forecasts are reported in writing at regular intervals, so changes can be seen and decided before they are built." },
   { q: "How long does an office project take?", a: "It depends on the scope, the building, how complete the design is, permitting, and the lead times of key materials and equipment. A detailed schedule is prepared during preconstruction and updated throughout construction." },
-  // TODO-CONFIRM: the $1 million figure must equal the lowest inquiry budget band.
-  { q: "Is there a minimum project size?", a: "Our practice is focused on Class A and premium office work, generally from $1 million in construction cost. If a project is smaller, we will say so at the first conversation." },
+  // TODO-CONFIRM: does the firm have a minimum project size? If it does, state it here and make it the lowest inquiry budget band.
+  { q: "Is there a minimum project size?", a: "Our practice is focused on Class A and premium office work. Tell us about the project, and if it falls outside that focus we will say so plainly at the first conversation." },
   { q: "Where do you work?", a: `We work in ${AREA}${site.submarkets.length ? `, including ${site.submarkets.join(", ")}` : ""}. Projects further afield are considered individually.` },
 ];
 
@@ -514,8 +514,8 @@ export const inquiry = {
   ],
   projectTypes: [...services.map((s) => s.name), "Other or not yet defined"],
   sizes: ["Under 10,000 sq ft", "10,000 – 25,000 sq ft", "25,000 – 75,000 sq ft", "75,000 – 150,000 sq ft", "Over 150,000 sq ft", "Not yet defined"],
-  // TODO-CONFIRM: the lowest band should be his real minimum; drop the top band if it exceeds bonding capacity.
-  budgets: ["$1M – $3M", "$3M – $10M", "$10M – $25M", "Over $25M", "Prefer to discuss"],
+  // TODO-CONFIRM: bands for the work he really takes on (the first band starts at zero, so no minimum is implied); drop the top band if it exceeds bonding capacity.
+  budgets: ["Under $1M", "$1M – $3M", "$3M – $10M", "$10M – $25M", "Over $25M", "Prefer to discuss"],
   timelines: ["Within 3 months", "3 – 6 months", "6 – 12 months", "12 months or more", "Feasibility or budgeting only"],
 };
 

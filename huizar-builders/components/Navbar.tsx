@@ -81,12 +81,25 @@ function Wordmark() {
 }
 
 /**
- * The fixed bar. Transparent with white text over navy plates, white and
- * frosted over the page; a hairline draws beneath it on arrival and then
- * fills as the page is read. It slides away on the way down and returns on
- * the way up. "Menu" opens a full-screen index with a clip reveal.
+ * What sits under the bar. "dark": only the opening plate (.hero-intro), so
+ * the bar is fully transparent with white text. "plate": any other navy
+ * surface (service plates, the band, the process plate, the footer), where
+ * the bar takes a navy, frosted backing so the plate's own titles, cards and
+ * bright photographs never print through it. "light": the white page.
  */
-export default function Navbar() {
+export type HeaderTone = "dark" | "plate" | "light";
+
+/**
+ * The fixed bar. Transparent with white text over the opening plate, navy and
+ * frosted over the other plates, white and frosted over the page; a hairline
+ * draws beneath it on arrival and then fills as the page is read. It slides
+ * away on the way down and returns on the way up. "Menu" opens a full-screen
+ * index with a clip reveal.
+ *
+ * `initialTone` is the tone of the server HTML (and of a page without
+ * scripts): "light" for a page whose top is white (the credits page).
+ */
+export default function Navbar({ initialTone = "dark" }: { initialTone?: "dark" | "light" } = {}) {
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -94,23 +107,48 @@ export default function Navbar() {
   /** Brings a hidden bar back (e.g. when something in it takes keyboard focus). */
   const reveal = useRef<(() => void) | null>(null);
   const [open, setOpen] = useState(false);
-  // "dark" while the bar sits over a navy plate, "light" over the white page.
-  const [tone, setTone] = useState<"dark" | "light">("dark");
+  // See HeaderTone. Corrected from what is actually under the bar on mount.
+  const [tone, setTone] = useState<HeaderTone>(initialTone);
 
   useGSAP(() => {
     const bar = header.current!;
     const sheet = menu.current!;
 
-    // Read what is under the bar: the topmost section at its baseline.
+    // Read what is under the bar at six points (both edges and the centre,
+    // near its top and its foot), so a plate edge, a gap between plates or a
+    // light block under one corner is not missed. Any light point: light.
+    // All navy and all inside the opening plate: transparent. Otherwise the
+    // navy backing.
     let frame = 0;
+    let timer = 0;
+    let last = 0;
     const sample = () => {
       frame = 0;
-      const hit = document.elementsFromPoint(window.innerWidth / 2, 40)
-        .find((el) => !bar.contains(el) && !sheet.contains(el));
-      const zone = hit?.closest<HTMLElement>("[data-header]")?.dataset.header;
-      setTone(zone === "dark" ? "dark" : "light");
+      last = performance.now();
+      const w = window.innerWidth;
+      const h = bar.offsetHeight;
+      let intro = true;
+      for (const y of [6, h - 6]) {
+        for (const x of [24, w / 2, w - 24]) {
+          const hit = document.elementsFromPoint(x, y).find((el) => !bar.contains(el) && !sheet.contains(el));
+          if (hit?.closest<HTMLElement>("[data-header]")?.dataset.header !== "dark") {
+            setTone("light");
+            return;
+          }
+          if (!hit.closest(".hero-intro")) intro = false;
+        }
+      }
+      setTone(intro ? "dark" : "plate");
     };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(sample); };
+    // Six hit tests cost a little on a slow phone: at most ten reads a second
+    // while scrolling (the last one always runs), well inside the bar's 0.5s
+    // colour change.
+    const queue = () => {
+      if (frame || timer) return;
+      const wait = 100 - (performance.now() - last);
+      if (wait <= 0) frame = requestAnimationFrame(sample);
+      else timer = window.setTimeout(() => { timer = 0; frame = requestAnimationFrame(sample); }, wait);
+    };
     sample();
     ScrollTrigger.create({ start: 0, end: "max", onUpdate: queue, onRefresh: queue });
 
@@ -154,7 +192,7 @@ export default function Navbar() {
       .fromTo(sheet.querySelectorAll("[data-menu-link]"), { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" }, 0.4)
       .fromTo(sheet.querySelectorAll("[data-menu-fade]"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.05, ease: "expo.out" }, 0.55);
 
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
   });
 
   // Play the menu in or out. With reduced motion it simply appears and disappears.
@@ -250,7 +288,7 @@ export default function Navbar() {
     window.setTimeout(() => scrollToId(href), wait);
   };
 
-  const dark = open || tone === "dark";
+  const dark = open || tone !== "light";
   const behind = open ? -1 : undefined; // bar controls hidden behind the open menu
   const inMenu = open ? 0 : -1;
 
@@ -260,7 +298,11 @@ export default function Navbar() {
         ref={header}
         onFocusCapture={() => reveal.current?.()}
         className={`fixed inset-x-0 top-0 z-header transition-[background-color,color,box-shadow] duration-500 ease-expo ${
-          dark ? "on-dark bg-transparent text-white" : "bg-white/[0.92] text-navy-900 shadow-header backdrop-blur-[12px]"
+          tone === "plate" && !open
+            ? "on-dark bg-navy-950/75 text-white backdrop-blur-[12px]"
+            : dark
+              ? "on-dark bg-transparent text-white"
+              : "bg-white/[0.92] text-navy-900 shadow-header backdrop-blur-[12px]"
         }`}
       >
         <div className="container-site flex h-16 items-center justify-between gap-6 lg:h-20">
@@ -294,15 +336,16 @@ export default function Navbar() {
             >
               {site.cta}
             </a>
+            {/* One signal for assistive technology: the name ("Menu" / "Close
+                menu"), not a name and an expanded state that change together. */}
             <button
               ref={toggle}
               type="button"
               onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
               aria-controls="site-menu"
               className="group relative -mr-2 inline-flex h-11 min-w-[44px] items-center justify-end gap-3 px-2"
             >
-              <span className="caps">{open ? "Close" : "Menu"}</span>
+              <span className="caps">{open ? <>Close<span className="sr-only"> menu</span></> : "Menu"}</span>
               <span className="relative block h-3 w-6" aria-hidden="true">
                 <span className={`absolute right-0 h-px w-6 bg-current transition-all duration-500 ease-expo ${open ? "top-1.5 rotate-45" : "top-0.5"}`} />
                 <span className={`absolute right-0 h-px bg-current transition-all duration-500 ease-expo ${open ? "top-1.5 w-6 -rotate-45" : "top-2.5 w-4 group-hover:w-6"}`} />
@@ -319,9 +362,13 @@ export default function Navbar() {
         </div>
       </header>
 
+      {/* A dialog by name, without aria-modal: its close button lives in the
+          bar, outside it. Modality comes from making the page behind inert. */}
       <div
         ref={menu}
         id="site-menu"
+        role="dialog"
+        aria-label="Site menu"
         className="on-dark invisible fixed inset-0 z-menu overflow-y-auto overscroll-contain bg-navy-900 bg-footer text-white"
         data-lenis-prevent
       >

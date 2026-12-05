@@ -40,7 +40,7 @@
   --navy-700: #14305f;
   --glow: #173a74; /* radial highlight only */
   --cobalt: #0b4f96; /* accent ink (8.16:1), light end of the satin */
-  --azure: #5b8cff; /* focus ring; text on navy only (5.69:1), never on white */
+  --azure: #5b8cff; /* text on navy only (5.69:1), never on white */
   --azure-light: #9cbcff; /* labels on navy (9.47:1); never on the band or cobalt */
   --ice: #dfe8f6;
   --mist: #f4f7fb;
@@ -75,9 +75,11 @@
   --fg-2: #3b4760;
   --fg-3: #5a6680;
   --hair: #0b4f96;
-  --focus-ring: #5b8cff;
+  --focus-ring: #0b4f96;
   --line-soft: rgba(7, 22, 48, 0.35);
   --link-hover: #0b4f96;
+  /* The focus ring on light surfaces is cobalt: 8.16:1 on white and 7.60:1
+     on mist, so it holds 3:1 down to the foot of the inquiry wash. */
 }
 
 /* Surface rules use :where() (no specificity), so a utility such as
@@ -98,7 +100,7 @@
   --fg-2: #3b4760;
   --fg-3: #5a6680;
   --hair: #0b4f96;
-  --focus-ring: #5b8cff;
+  --focus-ring: #0b4f96;
   --line-soft: rgba(7, 22, 48, 0.35);
   --link-hover: #0b4f96;
 }
@@ -132,9 +134,9 @@
     overflow-x: clip;
   }
   ::selection { @apply bg-navy-900 text-white; }
-  /* 2px azure, offset 3px, on white; 2px white on navy, the band and films. */
+  /* 2px cobalt, offset 3px, on white; 2px white on navy, the band and films. */
   :focus-visible {
-    outline: 2px solid var(--focus-ring, #5b8cff);
+    outline: 2px solid var(--focus-ring, #0b4f96);
     outline-offset: 3px;
   }
 }
@@ -187,6 +189,10 @@
     font-weight: 400;
     font-size: 1.1875rem;
     line-height: 1.35;
+    /* No question ends on a word of its own ("take / on?"); balance where
+       pretty is not supported. */
+    text-wrap: balance;
+    text-wrap: pretty;
   }
   @media (min-width: 768px) {
     .faq-q { font-size: 1.375rem; }
@@ -255,6 +261,17 @@
   /* A dark plate: a rounded panel set into the white page, inset 8px / 12px,
      radius 16px / 24px. Add bg-plate for the soft radial glow. */
   .plate { @apply relative mx-2 overflow-hidden rounded-plate-sm bg-navy-900 text-white md:mx-3 md:rounded-plate; }
+  /* Inside a plate the container gives the inset back, so plate content keeps
+     the header's edges (24px / 48px / 72px from the viewport) rather than
+     sitting 8px or 12px further in. The narrower maximum does the same once
+     the page is wider than the container. */
+  .plate .container-site { padding-left: 1rem; padding-right: 1rem; }
+  @media (min-width: 768px) {
+    .plate .container-site { padding-left: 2.25rem; padding-right: 2.25rem; max-width: calc(92rem - 1.5rem); }
+  }
+  @media (min-width: 1440px) {
+    .plate .container-site { padding-left: 3.75rem; padding-right: 3.75rem; }
+  }
   /* The satin band ("Who we serve", the inquiry success card). */
   .band {
     background-color: #0c2147;
@@ -417,6 +434,14 @@
   }
   .scrim-hero-bottom { background-image: var(--scrim-hero-bottom); }
   .scrim-hero-left { background-image: var(--scrim-hero-left); }
+  /* On a phone the hero's text runs almost the full width, past the point
+     where the desktop scrim has faded out: hold the scrim across, so the
+     kicker and the italic line stay at 4.5:1 over the film's brightest frames. */
+  @media (max-width: 767px) {
+    .scrim-hero-left {
+      background-image: linear-gradient(90deg, rgba(7, 22, 48, 0.85) 0%, rgba(7, 22, 48, 0.6) 55%, rgba(7, 22, 48, 0.5) 100%);
+    }
+  }
 
   /* The FAQ figure's offset block: a satin rectangle peeking from the top-left
      behind the square picture. Place it before the (positioned) media box; GSAP
@@ -474,8 +499,11 @@
     border-bottom-color: #071630;
     box-shadow: 0 1px 0 #071630;
   }
+  /* Invalid: a red underline, with a written error beneath (Inquiry.tsx), so
+     colour is never the only cue. Focused, the line turns navy over a 2px red
+     rule: a change of both colour and weight. */
   .field[aria-invalid="true"] { border-bottom-color: #b42318; }
-  .field[aria-invalid="true"]:focus { box-shadow: 0 1px 0 #b42318; }
+  .field[aria-invalid="true"]:focus { border-bottom-color: #071630; box-shadow: 0 2px 0 #b42318; }
   select.field {
     -webkit-appearance: none;
     appearance: none;

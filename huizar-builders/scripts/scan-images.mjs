@@ -129,21 +129,33 @@ const json = JSON.stringify(sorted, null, 2) + "\n";
 // Rewrite only on change, so a dev server is not sent a needless reload.
 if (!existsSync(out) || readFileSync(out, "utf8") !== json) writeFileSync(out, json);
 
-// Counts: films are the main loops; portraits are optional 9:16 cuts; a film
-// has a poster when /images/{key}.jpg or /media/{key}.poster.* exists.
+// Counts. A film is a main loop, /media/{key}.mp4. Its variants are cuts of the
+// same film, not films of their own: {key}.sm.mp4 (smaller copy for small
+// frames), {key}.portrait.mp4 (9:16 cut) and their {key}.*.poster.* stills.
+// A film has a poster when /images/{key}.jpg or /media/{key}.poster.* exists.
 const paths = Object.keys(sorted);
-const films = paths.filter((p) => p.startsWith("/media/") && FILM.test(p) && !/\.portrait\./.test(p));
-const portraits = paths.filter((p) => p.startsWith("/media/") && FILM.test(p) && /\.portrait\./.test(p));
+const VARIANT = /\.(sm|portrait|poster)\./;
+const mediaFilms = paths.filter((p) => p.startsWith("/media/") && FILM.test(p));
+const films = mediaFilms.filter((p) => !VARIANT.test(p));
+const portraits = mediaFilms.filter((p) => /\.portrait\./.test(p));
+const smalls = mediaFilms.filter((p) => /\.sm\./.test(p));
+/** "/media/hero.portrait.mp4" -> "hero" (keys never contain a dot). */
+const keyOf = (p) => p.slice(p.lastIndexOf("/") + 1).split(".")[0];
 const posterFor = (film) => {
-  const key = film.slice("/media/".length).replace(FILM, "");
+  const key = keyOf(film);
   return [`/images/${key}.jpg`, `/media/${key}.poster.jpg`, `/media/${key}.poster.webp`, `/media/${key}.poster.avif`].some((p) => p in sorted);
 };
 const posters = paths.filter((p) => p.startsWith("/media/") && IMAGE.test(p)).length;
 const photos = paths.filter((p) => p.startsWith("/images/")).length;
 const withPoster = films.filter(posterFor).length;
 console.log(
-  `Found ${photos} photograph(s), ${films.length} film(s) (${withPoster} with a poster, ${portraits.length} portrait cut(s)) and ${posters} poster still(s) in /media.`
+  `Found ${photos} photograph(s), ${films.length} film(s) (${withPoster} with a poster, ${smalls.length} small cut(s), ${portraits.length} portrait cut(s)) and ${posters} poster still(s) in /media.`
 );
 if (missingSize.length) console.warn(`Could not read the pixel size of: ${missingSize.join(", ")}`);
 const noPoster = films.filter((f) => !posterFor(f));
 if (noPoster.length) console.warn(`Film(s) with no /images/{key}.jpg or /media/{key}.poster.jpg (shown only if their slot's photo exists): ${noPoster.join(", ")}`);
+const mainOf = (variant) => films.find((f) => keyOf(f) === keyOf(variant));
+const orphans = [...smalls, ...portraits].filter((v) => !mainOf(v));
+if (orphans.length) console.warn(`Variant(s) with no main film /media/{key}.mp4 (never played): ${orphans.join(", ")}`);
+const noSmall = films.filter((f) => !smalls.some((s) => keyOf(s) === keyOf(f)));
+if (noSmall.length) console.warn(`Film(s) with no smaller copy /media/{key}.sm.mp4 (small frames play the full file): ${noSmall.join(", ")}`);

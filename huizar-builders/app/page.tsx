@@ -22,7 +22,7 @@ export default function Home() {
       <Navbar />
       {/* The page content sits above the footer, which is revealed beneath it. */}
       <div data-curtain className="relative z-10 bg-white shadow-curtain">
-        <main>
+        <main id="content" tabIndex={-1} className="outline-none">
           {/* The hero holds still while the firm's introduction slides up over it. */}
           <div className="relative">
             <Hero />

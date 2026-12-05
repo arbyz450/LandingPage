@@ -1,23 +1,23 @@
 {
   "/images/audience-advisers.jpg": {
-    "w": 3840,
-    "h": 2880
+    "w": 2560,
+    "h": 1920
   },
   "/images/audience-asset-managers.jpg": {
-    "w": 3840,
-    "h": 2560
+    "w": 2560,
+    "h": 1707
   },
   "/images/audience-occupiers.jpg": {
-    "w": 3840,
-    "h": 2703
+    "w": 2560,
+    "h": 1802
   },
   "/images/audience-owners.jpg": {
-    "w": 3840,
-    "h": 2968
+    "w": 2560,
+    "h": 1979
   },
   "/images/faq.jpg": {
-    "w": 3840,
-    "h": 2560
+    "w": 2560,
+    "h": 1707
   },
   "/images/hero.jpg": {
     "w": 3840,
@@ -28,24 +28,24 @@
     "h": 2160
   },
   "/images/service-headquarters-detail.jpg": {
-    "w": 3840,
-    "h": 2560
+    "w": 2560,
+    "h": 1707
   },
   "/images/service-headquarters.jpg": {
-    "w": 1080,
-    "h": 1920
+    "w": 3840,
+    "h": 2160
   },
   "/images/service-interiors-detail.jpg": {
-    "w": 3840,
-    "h": 2880
+    "w": 2560,
+    "h": 1920
   },
   "/images/service-interiors.jpg": {
-    "w": 3840,
-    "h": 2880
+    "w": 2560,
+    "h": 1920
   },
   "/images/service-office-buildings-detail.jpg": {
-    "w": 3840,
-    "h": 2880
+    "w": 2560,
+    "h": 1920
   },
   "/images/service-office-buildings.jpg": {
     "w": 3840,
@@ -60,8 +60,8 @@
     "h": 2160
   },
   "/images/services.jpg": {
-    "w": 3840,
-    "h": 2543
+    "w": 2560,
+    "h": 1695
   },
   "/images/studio.jpg": {
     "w": 1080,
@@ -73,10 +73,22 @@
     "w": 720,
     "h": 1280
   },
+  "/media/hero.sm.mp4": {},
   "/media/process.mp4": {},
+  "/media/process.portrait.mp4": {},
+  "/media/process.portrait.poster.jpg": {
+    "w": 720,
+    "h": 1280
+  },
+  "/media/process.sm.mp4": {},
   "/media/service-headquarters.mp4": {},
+  "/media/service-headquarters.sm.mp4": {},
   "/media/service-office-buildings.mp4": {},
+  "/media/service-office-buildings.sm.mp4": {},
   "/media/service-preconstruction.mp4": {},
+  "/media/service-preconstruction.sm.mp4": {},
   "/media/service-repositioning.mp4": {},
-  "/media/studio.mp4": {}
+  "/media/service-repositioning.sm.mp4": {},
+  "/media/studio.mp4": {},
+  "/media/studio.sm.mp4": {}
 }

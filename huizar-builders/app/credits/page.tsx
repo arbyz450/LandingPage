@@ -85,9 +85,10 @@ function Entry({ c }: { c: Credit }) {
 export default function CreditsPage() {
   return (
     <>
-      <Navbar />
+      {/* The page opens on white: the bar starts light, even before scripts run. */}
+      <Navbar initialTone="light" />
       <div data-curtain className="relative z-10 bg-white shadow-curtain">
-        <main>
+        <main id="content" tabIndex={-1} className="outline-none">
           {/* The title block plays the hero's first-paint sequence (CSS). */}
           <section data-header="light" aria-labelledby="credits-title" className="hero-intro relative bg-white pb-16 pt-36 md:pb-20 md:pt-44 lg:pt-52">
             <div className="container-site">
